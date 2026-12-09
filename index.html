@@ -168,6 +168,11 @@ input::placeholder{color:#BCB08E;font-weight:300}
   var $ = function(id){ return document.getElementById(id); };
   var going = null, count = 1;
 
+  function setBtn(){
+    $('go').textContent = going === null ? 'أرسل الرد'
+                        : going ? 'أؤكد حضوري' : 'أرسل اعتذاري';
+  }
+
   // تعبئة الاسم من الرابط ?g=
   try{
     var g = new URLSearchParams(location.search).get('g');
@@ -181,6 +186,7 @@ input::placeholder{color:#BCB08E;font-weight:300}
       Array.prototype.forEach.call(document.querySelectorAll('.opt'), function(o){ o.classList.remove('on'); });
       el.classList.add('on');
       $('cbox').classList.toggle('show', going);
+      setBtn();
       $('err').textContent = '';
     }
     el.addEventListener('click', pick);
@@ -231,14 +237,14 @@ input::placeholder{color:#BCB08E;font-weight:300}
       })
       .catch(function(err){
         $('err').textContent = (err && err.message && err.message !== 'fail') ? err.message : 'ما وصل الرد، تأكد من الإنترنت وجرّب مرة ثانية';
-        $('go').disabled = false; $('go').textContent = 'أرسل الرد';
+        $('go').disabled = false; setBtn();
       });
   };
 
   $('again').onclick = function(){
     $('done').classList.remove('show');
     $('form').style.display = '';
-    $('go').disabled = false; $('go').textContent = 'أرسل الرد';
+    $('go').disabled = false; setBtn();
   };
 })();
 </script>
