@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>دعوة غلا ومحمد</title>
+<meta name="theme-color" content="#F6E7D0">
+<meta property="og:title" content="دعوة حفل عقد قران">
+<meta property="og:description" content="حضوركم يشرفنا ويزيد أفراحنا">
+<meta property="og:image" content="invite.jpg">
+<link rel="preload" as="image" href="invite.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sugar:#F6E7D0; --apricot-l:#F4C491; --apricot:#DF995A;
+  --olive:#999459; --olive-d:#655723; --gold:#947D4E;
+  --paper:#FDF8F0;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;
+  background:var(--sugar);
+  background-image:radial-gradient(120% 70% at 50% 0%, #FBF2E4 0%, var(--sugar) 55%, #EFDDC2 100%);
+  background-attachment:fixed;
+  color:var(--olive-d);
+  min-height:100svh;
+  padding:20px 16px 48px;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:500px;margin:0 auto}
+
+/* ── الدعوة ── */
+.cardwrap{
+  position:relative;border-radius:10px;overflow:hidden;
+  box-shadow:0 18px 50px -14px rgba(101,87,35,.38), 0 2px 10px rgba(101,87,35,.12);
+  background:var(--paper);
+  opacity:0;transform:translateY(14px);
+  animation:rise .9s cubic-bezier(.22,.9,.28,1) .1s forwards;
+}
+.cardwrap img{display:block;width:100%;height:auto}
+@keyframes rise{to{opacity:1;transform:none}}
+
+/* ── الفاصل ── */
+.div{display:flex;align-items:center;gap:12px;margin:30px 2px 22px;opacity:0;animation:fade .7s ease .55s forwards}
+.div i{flex:1;height:1px;background:linear-gradient(to left,transparent,rgba(148,125,78,.45),transparent)}
+.div b{color:var(--gold);font-size:13px;letter-spacing:.06em;font-weight:500}
+@keyframes fade{to{opacity:1}}
+
+/* ── بطاقة الرد ── */
+.rsvp{
+  background:rgba(253,248,240,.72);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  border:1px solid rgba(148,125,78,.22);
+  border-radius:16px;padding:24px 20px 22px;
+  box-shadow:0 10px 30px -18px rgba(101,87,35,.4);
+  opacity:0;animation:fade .7s ease .7s forwards;
+}
+.rsvp h2{margin:0 0 4px;font-size:19px;font-weight:600;color:var(--olive-d);text-align:center}
+.rsvp .sub{margin:0 0 20px;font-size:13.5px;font-weight:300;color:var(--gold);text-align:center;line-height:1.7}
+
+label{display:block;font-size:13px;font-weight:500;margin:0 0 7px;color:var(--olive-d)}
+input[type=text]{
+  width:100%;padding:13px 14px;font:400 15.5px 'IBM Plex Sans Arabic',sans-serif;
+  color:var(--olive-d);background:#fff;
+  border:1px solid rgba(148,125,78,.3);border-radius:11px;outline:none;
+  transition:border-color .2s, box-shadow .2s;
+}
+input[type=text]:focus{border-color:var(--apricot);box-shadow:0 0 0 3px rgba(223,153,90,.16)}
+input::placeholder{color:#BCB08E;font-weight:300}
+
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 0}
+.opt{
+  padding:15px 8px;border-radius:12px;cursor:pointer;text-align:center;
+  font:500 15px 'IBM Plex Sans Arabic',sans-serif;
+  border:1.5px solid rgba(148,125,78,.3);background:#fff;color:var(--olive-d);
+  transition:all .22s cubic-bezier(.3,.8,.4,1);
+}
+.opt:active{transform:scale(.97)}
+.opt.on[data-v="1"]{background:var(--apricot);border-color:var(--apricot);color:#fff;box-shadow:0 8px 18px -8px rgba(223,153,90,.75)}
+.opt.on[data-v="0"]{background:var(--olive);border-color:var(--olive);color:#fff;box-shadow:0 8px 18px -8px rgba(153,148,89,.7)}
+
+.count{margin-top:18px;display:none}
+.count.show{display:block;animation:fade .35s ease}
+.stepper{display:flex;align-items:center;justify-content:center;gap:0;background:#fff;border:1px solid rgba(148,125,78,.3);border-radius:12px;overflow:hidden}
+.stepper button{
+  width:54px;height:50px;border:0;background:transparent;cursor:pointer;
+  font-size:22px;font-weight:300;color:var(--apricot);line-height:1;
+}
+.stepper button:active{background:rgba(244,196,145,.3)}
+.stepper button:disabled{color:#D9CDB4;cursor:default}
+.stepper span{flex:1;text-align:center;font-size:18px;font-weight:600;color:var(--olive-d)}
+
+.send{
+  width:100%;margin-top:20px;padding:15px;border:0;border-radius:12px;cursor:pointer;
+  font:600 16px 'IBM Plex Sans Arabic',sans-serif;color:#fff;
+  background:linear-gradient(135deg,#6E6029,var(--olive-d));
+  box-shadow:0 10px 24px -12px rgba(101,87,35,.9);
+  transition:transform .15s, opacity .2s;
+}
+.send:active{transform:scale(.985)}
+.send:disabled{opacity:.55;cursor:default}
+
+.err{margin-top:12px;font-size:13px;color:#A8502F;text-align:center;min-height:17px}
+
+/* ── شكرًا ── */
+.done{display:none;text-align:center;padding:14px 4px 6px}
+.done.show{display:block;animation:fade .5s ease}
+.done .mark{font-size:30px;color:var(--apricot);line-height:1}
+.done h3{margin:14px 0 6px;font-size:19px;font-weight:600;color:var(--olive-d)}
+.done p{margin:0;font-size:14px;font-weight:300;color:var(--gold);line-height:1.85}
+.again{margin-top:18px;background:none;border:0;cursor:pointer;font:400 13px 'IBM Plex Sans Arabic',sans-serif;color:var(--gold);text-decoration:underline;text-underline-offset:4px}
+
+.foot{text-align:center;margin-top:26px;font-size:11.5px;font-weight:300;color:rgba(148,125,78,.65);letter-spacing:.03em}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="cardwrap">
+    <img src="invite.jpg" alt="دعوة حفل عقد قران غلا ومحمد — الجمعة ٨ يناير ٢٠٢٧، قاعة فيوريست ١، جدة، الاستقبال ٩:٠٠ مساءً">
+  </div>
+
+  <div class="div"><i></i><b>✦</b><i></i></div>
+
+  <div class="rsvp">
+    <div id="form">
+      <h2>شرّفونا بالرد</h2>
+      <p class="sub">خبّرونا… نكون بانتظاركم</p>
+
+      <label for="nm">الاسم</label>
+      <input type="text" id="nm" placeholder="اكتب اسمك هنا" autocomplete="name" maxlength="60">
+
+      <div class="choice">
+        <div class="opt" data-v="1" role="button" tabindex="0">سأحضر 🤍</div>
+        <div class="opt" data-v="0" role="button" tabindex="0">أعتذر</div>
+      </div>
+
+      <div class="count" id="cbox">
+        <label style="margin-top:18px">كم عددكم؟</label>
+        <div class="stepper">
+          <button type="button" id="plus" aria-label="زيادة">+</button>
+          <span id="cv">1</span>
+          <button type="button" id="minus" aria-label="نقص">−</button>
+        </div>
+      </div>
+
+      <button class="send" id="go">أرسل الرد</button>
+      <div class="err" id="err"></div>
+    </div>
+
+    <div class="done" id="done">
+      <div class="mark">✦</div>
+      <h3 id="dt"></h3>
+      <p id="dp"></p>
+      <button class="again" id="again">تعديل ردي</button>
+    </div>
+  </div>
+
+  <div class="foot">غلا ومحمد · ٨ يناير ٢٠٢٧</div>
+</div>
+
+<script src="config.js"></script>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var going = null, count = 1;
+
+  // تعبئة الاسم من الرابط ?g=
+  try{
+    var g = new URLSearchParams(location.search).get('g');
+    if(g) $('nm').value = g.slice(0,60);
+  }catch(e){}
+
+  // الاختيار
+  Array.prototype.forEach.call(document.querySelectorAll('.opt'), function(el){
+    function pick(){
+      going = el.dataset.v === '1';
+      Array.prototype.forEach.call(document.querySelectorAll('.opt'), function(o){ o.classList.remove('on'); });
+      el.classList.add('on');
+      $('cbox').classList.toggle('show', going);
+      $('err').textContent = '';
+    }
+    el.addEventListener('click', pick);
+    el.addEventListener('keydown', function(ev){ if(ev.key===' '||ev.key==='Enter'){ ev.preventDefault(); pick(); } });
+  });
+
+  // العدد
+  function draw(){ $('cv').textContent = count; $('minus').disabled = count <= 1; $('plus').disabled = count >= 15; }
+  $('plus').onclick  = function(){ if(count < 15){ count++; draw(); } };
+  $('minus').onclick = function(){ if(count > 1){ count--; draw(); } };
+  draw();
+
+  // الإرسال
+  function post(payload){
+    return fetch(API_URL, {
+      method:'POST',
+      headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body: JSON.stringify(payload),
+      redirect:'follow'
+    }).then(function(r){ return r.json(); });
+  }
+  function getFallback(payload){
+    var q = '?save=1&name=' + encodeURIComponent(payload.name) +
+            '&going=' + (payload.going ? 1 : 0) + '&count=' + payload.count;
+    return fetch(API_URL + q, { redirect:'follow' }).then(function(r){ return r.json(); });
+  }
+
+  $('go').onclick = function(){
+    var name = $('nm').value.trim().replace(/\s+/g,' ');
+    if(name.length < 2){ $('err').textContent = 'اكتب اسمك من فضلك'; $('nm').focus(); return; }
+    if(going === null){ $('err').textContent = 'اختر: سأحضر أو أعتذر'; return; }
+
+    $('go').disabled = true; $('go').textContent = 'جاري الإرسال…'; $('err').textContent = '';
+    var payload = { name:name, going:going, count: going ? count : 0 };
+
+    post(payload).catch(function(){ return getFallback(payload); })
+      .then(function(res){
+        if(!res || !res.ok) throw new Error((res && res.msg) || 'fail');
+        $('form').style.display = 'none';
+        $('done').classList.add('show');
+        if(going){
+          $('dt').textContent = 'وصلنا ردّك 🤍';
+          $('dp').innerHTML = 'سعدنا بتأكيدك' + (count > 1 ? ' لـ ' + count + ' أشخاص' : '') + '<br>نراكم يوم الجمعة ٨ يناير';
+        }else{
+          $('dt').textContent = 'وصلنا ردّك';
+          $('dp').innerHTML = 'نفتقدكم، وشكرًا لإخبارنا 🤍';
+        }
+      })
+      .catch(function(err){
+        $('err').textContent = (err && err.message && err.message !== 'fail') ? err.message : 'ما وصل الرد، تأكد من الإنترنت وجرّب مرة ثانية';
+        $('go').disabled = false; $('go').textContent = 'أرسل الرد';
+      });
+  };
+
+  $('again').onclick = function(){
+    $('done').classList.remove('show');
+    $('form').style.display = '';
+    $('go').disabled = false; $('go').textContent = 'أرسل الرد';
+  };
+})();
+</script>
+</body>
+</html>
