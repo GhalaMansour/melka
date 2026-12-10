@@ -59,11 +59,14 @@ function save_(d) {
     var row = [new Date(), name, going ? 'حاضر' : 'معتذر', wth, count, rid];
     var updated = false;
 
-    /* نطابق على معرّف الجهاز لا على الاسم: ضيفتان باسم «سارة»
-       من جهازين = صفّان منفصلان، ونفس الضيفة لو عدّلت ردّها = تحديث. */
+    /* نطابق على «الجهاز + الاسم» معًا:
+       - نفس الضيفة تعدّل ردّها من جوالها      -> تحديث صفّها
+       - أختها تردّ من نفس الجوال باسم مختلف   -> صفّ جديد
+       - ضيفة ثانية اسمها «سارة» من جوال آخر   -> صفّ جديد  */
     if (rid) {
       for (var i = 1; i < vals.length; i++) {
-        if (String(vals[i][5] || '').trim() === rid) {
+        if (String(vals[i][5] || '').trim() === rid &&
+            String(vals[i][1] || '').trim() === name) {
           sh.getRange(i + 1, 1, 1, 6).setValues([row]);
           updated = true;
           break;
