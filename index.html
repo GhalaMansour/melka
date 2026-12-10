@@ -56,6 +56,9 @@ body.locked{overflow:hidden;height:100svh}
 .sealbox{text-align:center;width:100%;max-width:420px;animation:float 6s ease-in-out infinite}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 
+.foot{text-align:center;margin:30px auto 4px;max-width:300px;position:relative}
+.foot::before{content:'';display:block;width:34px;height:1px;margin:0 auto 14px;background:linear-gradient(90deg,transparent,rgba(148,125,78,.45),transparent)}
+.foot span{font-size:13px;font-weight:400;color:var(--gold);line-height:1.9;letter-spacing:0;word-spacing:.12em}
 .kicker{
   font-size:15.5px;font-weight:400;color:var(--gold-d);
   letter-spacing:0;word-spacing:.55em;
@@ -248,6 +251,8 @@ input::placeholder{color:#BCB08E;font-weight:300;font-size:14.5px}
       <h3 id="dt"></h3>
       <p id="dp"></p>
     </div>
+
+    <div class="foot"><span>بارك الله لهما وجمع بينهما في خير</span></div>
   </div>
 
 </div>
