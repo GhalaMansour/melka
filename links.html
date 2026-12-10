@@ -25,7 +25,7 @@ h1{margin:0 0 4px;font-size:21px;font-weight:600;text-align:center}
 .panel{background:rgba(253,248,240,.78);border:1px solid rgba(148,125,78,.22);border-radius:16px;padding:20px 18px;box-shadow:0 10px 30px -18px rgba(101,87,35,.4);margin-bottom:16px}
 label{display:block;font-size:13px;font-weight:500;margin:0 0 7px}
 .tip{font-size:11.5px;font-weight:300;color:var(--gold);margin:0 0 9px;line-height:1.7}
-input[type=text],textarea{
+input[type=text],input[type=password],textarea{
   width:100%;padding:12px 14px;border:1px solid rgba(148,125,78,.3);border-radius:11px;
   background:#fff;font-family:inherit;font-size:16px;font-weight:400;color:var(--olive-d);
   outline:0;transition:border-color .2s,box-shadow .2s;resize:vertical;line-height:1.9;
@@ -67,7 +67,7 @@ input::placeholder,textarea::placeholder{color:#BCB08E;font-weight:300}
   <div class="panel" id="keybox">
     <label for="key">مفتاحك</label>
     <p class="tip">نفس المفتاح الذي في السكربت. يُحفظ في هذا الجهاز ولن يُطلب مرة ثانية.</p>
-    <input type="text" id="key" autocomplete="off" spellcheck="false" placeholder="مفتاحك">
+    <input type="password" id="key" autocomplete="current-password" placeholder="مفتاحك">
     <button class="btn" id="savekey">حفظ</button>
   </div>
 
