@@ -8,7 +8,10 @@
 <meta name="theme-color" content="#F6E7D0">
 <meta property="og:title" content="دعوة حفل عقد قران">
 <meta property="og:description" content="حضوركم يشرفنا ويزيد أفراحنا">
-<meta property="og:image" content="invite.jpg">
+<meta property="og:image" content="https://ghalamansour.github.io/melka/invite.jpg">
+<meta property="og:url" content="https://ghalamansour.github.io/melka/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="logo.svg">
 <link rel="preload" as="image" href="invite.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,12 +19,13 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
+  color-scheme:light;
   --sugar:#F6E7D0; --apricot-l:#F4C491; --apricot:#DF995A;
   --olive:#999459; --olive-d:#655723; --gold:#947D4E; --paper:#FDF8F0;
   --ease:cubic-bezier(.22,.9,.28,1);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 html,body{margin:0;padding:0}
 body{
   font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;
@@ -32,6 +36,7 @@ body{
   -webkit-font-smoothing:antialiased;
 }
 body.locked{overflow:hidden;height:100svh}
+#seal,.wrap{padding-bottom:calc(env(safe-area-inset-bottom) + 0px)}
 
 /* ════ شاشة الختم ════ */
 #seal{
@@ -70,7 +75,7 @@ body.locked{overflow:hidden;height:100svh}
 @keyframes breathe{0%,100%{opacity:.48}50%{opacity:1}}
 
 /* ════ المحتوى ════ */
-.wrap{max-width:500px;margin:0 auto;padding:20px 16px 52px;opacity:0}
+.wrap{max-width:500px;margin:0 auto;padding:20px 16px calc(52px + env(safe-area-inset-bottom));opacity:0}
 .wrap.in{opacity:1}
 .wrap.in > *{opacity:0;transform:translateY(16px);animation:rise .95s var(--ease) forwards}
 .wrap.in > *:nth-child(1){animation-delay:.08s}
@@ -101,7 +106,7 @@ body.locked{overflow:hidden;height:100svh}
   transition:transform .18s var(--ease), background .2s, box-shadow .2s;
 }
 .act:active{transform:scale(.97)}
-.act:hover{background:rgba(253,248,240,.95);box-shadow:0 8px 20px -14px rgba(101,87,35,.7)}
+@media (hover:hover){.act:hover{background:rgba(253,248,240,.95);box-shadow:0 8px 20px -14px rgba(101,87,35,.7)}}
 .act svg{width:16px;height:16px;flex:none;stroke:var(--apricot);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 
 /* فاصل */
@@ -118,7 +123,7 @@ body.locked{overflow:hidden;height:100svh}
 .rsvp h2{margin:0 0 20px;font-size:19px;font-weight:600;text-align:center}
 label{display:block;font-size:13px;font-weight:500;margin:0 0 7px;color:var(--olive-d)}
 input[type=text]{
-  width:100%;padding:13px 14px;font:400 15.5px 'IBM Plex Sans Arabic',sans-serif;
+  width:100%;padding:13px 14px;font:400 16px 'IBM Plex Sans Arabic',sans-serif;
   color:var(--olive-d);background:#fff;border:1px solid rgba(148,125,78,.3);
   border-radius:11px;outline:none;transition:border-color .2s, box-shadow .2s;
 }
@@ -163,6 +168,10 @@ input::placeholder{color:#BCB08E;font-weight:300;font-size:14px}
 
 .foot{text-align:center;margin-top:24px;font-size:11.5px;font-weight:300;color:rgba(148,125,78,.65);letter-spacing:.03em}
 
+@media (max-height:620px){
+  .ring{width:168px;height:168px;margin:18px auto 16px}
+  .ring img{width:110px}
+}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
@@ -183,7 +192,7 @@ input::placeholder{color:#BCB08E;font-weight:300;font-size:14px}
 <div class="wrap" id="main">
 
   <div class="cardwrap">
-    <img src="invite.jpg" alt="دعوة حفل عقد قران غلا ومحمد — الجمعة ٨ يناير ٢٠٢٧، قاعة فيوريست ١، جدة، الاستقبال ٩:٠٠ مساءً">
+    <img src="invite.jpg" width="960" height="1707" fetchpriority="high" alt="دعوة حفل عقد قران غلا ومحمد — الجمعة ٨ يناير ٢٠٢٧، قاعة فيوريست ١، جدة، الاستقبال ٩:٠٠ مساءً">
   </div>
 
   <div class="cd" id="cd"></div>
@@ -295,6 +304,18 @@ input::placeholder{color:#BCB08E;font-weight:300;font-size:14px}
       'BEGIN:VALARM','TRIGGER:-P1D','ACTION:DISPLAY','DESCRIPTION:' + EV.title,'END:VALARM',
       'END:VEVENT','END:VCALENDAR'
     ].join('\r\n');
+    var isApple = /iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent);
+
+    if(!isApple){
+      /* أندرويد ومتصفح واتساب: تقويم قوقل — ما يحتاج تنزيل ملف */
+      window.open('https://calendar.google.com/calendar/render?action=TEMPLATE'
+        + '&text='     + encodeURIComponent(EV.title)
+        + '&dates='    + EV.startUTC + '/' + EV.endUTC
+        + '&location=' + encodeURIComponent(EV.place)
+        + '&details='  + encodeURIComponent('حضوركم يشرفنا ويزيد أفراحنا'), '_blank');
+      return;
+    }
+
     var url;
     try{
       url = URL.createObjectURL(new Blob([ics], {type:'text/calendar;charset=utf-8'}));
@@ -302,7 +323,7 @@ input::placeholder{color:#BCB08E;font-weight:300;font-size:14px}
       url = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics);
     }
     var a = document.createElement('a');
-    a.href = url; a.download = 'دعوة-غلا-ومحمد.ics';
+    a.href = url; a.download = 'invite.ics'; a.rel = 'noopener';
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function(){ try{ URL.revokeObjectURL(url); }catch(e){} }, 4000);
   });
@@ -375,7 +396,7 @@ input::placeholder{color:#BCB08E;font-weight:300;font-size:14px}
           $('dt').textContent = 'وصلنا ردّك';
           $('dp').innerHTML = 'نفتقدكم، وشكرًا لإخبارنا 🤍';
         }
-        window.scrollTo({ top: document.body.scrollHeight, behavior:'smooth' });
+        document.querySelector('.rsvp').scrollIntoView({ block:'center', behavior:'smooth' });
       })
       .catch(function(err){
         $('err').textContent = (err && err.message && err.message !== 'fail')
