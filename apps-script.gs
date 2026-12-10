@@ -1,10 +1,13 @@
 /* ═══════════════════════════════════════════════════════════
    دعوة غلا ومحمد · حفظ الردود
-   هذا السكربت يستقبل الردود من الصفحة ويحفظها بجدول Google
+   يستقبل الردود من الصفحة ويحفظها بجدول Google، ويرسل لك إشعار
    ═══════════════════════════════════════════════════════════ */
 
-// ⚠️ غيّري هذي الكلمة لأي شي تختارينه — هي مفتاح صفحة القائمة
+// ⚠️ غيّري هذي الكلمة — هي مفتاح صفحة «من جاي»
 var ADMIN_KEY = 'CHANGE_ME';
+
+// إشعار بكل رد على إيميلك؟ خليها false لو ما تبغين
+var NOTIFY = true;
 
 var FILE_NAME  = 'ردود دعوة غلا ومحمد';
 var SHEET_NAME = 'ردود الدعوة';
@@ -21,7 +24,7 @@ function doGet(e) {
   var p = (e && e.parameter) || {};
 
   if (p.save) {
-    return json_(save_({ name: p.name, going: p.going === '1', count: p.count }));
+    return json_(save_({ name: p.name, going: p.going === '1', wth: p.wth }));
   }
   if (p.list) {
     if (String(p.list) !== ADMIN_KEY) return json_({ ok: false, msg: 'مفتاح غير صحيح' });
@@ -43,7 +46,8 @@ function save_(d) {
   if (name.length < 2) return { ok: false, msg: 'الاسم ناقص' };
 
   var going = !!d.going;
-  var count = going ? Math.max(1, Math.min(15, parseInt(d.count, 10) || 1)) : 0;
+  var wth   = going ? String(d.wth || '').trim().slice(0, 300) : '';
+  var count = going ? 1 + countNames_(wth) : 0;
 
   var lock = LockService.getScriptLock();
   try { lock.waitLock(20000); } catch (err) { return { ok: false, msg: 'ازدحام، جرّب بعد ثانية' }; }
@@ -51,21 +55,52 @@ function save_(d) {
   try {
     var sh = sheet_();
     var vals = sh.getDataRange().getValues();
-    var row = [new Date(), name, going ? 'حاضر' : 'معتذر', count];
+    var row = [new Date(), name, going ? 'حاضر' : 'معتذر', wth, count];
+    var updated = false;
 
     for (var i = 1; i < vals.length; i++) {
       if (String(vals[i][1]).trim() === name) {
-        sh.getRange(i + 1, 1, 1, 4).setValues([row]);
-        return { ok: true, updated: true };
+        sh.getRange(i + 1, 1, 1, 5).setValues([row]);
+        updated = true;
+        break;
       }
     }
-    sh.appendRow(row);
-    return { ok: true };
+    if (!updated) sh.appendRow(row);
+
+    notify_(name, going, wth, count, updated);
+    return { ok: true, updated: updated };
   } catch (err) {
     return { ok: false, msg: 'ما انحفظ، جرّب مرة ثانية' };
   } finally {
     lock.releaseLock();
   }
+}
+
+function countNames_(s) {
+  if (!s) return 0;
+  return s.split(/[،,\n]+|\s+و\s+/)
+          .map(function (x) { return x.trim(); })
+          .filter(function (x) { return x.length > 1; }).length;
+}
+
+/* ───── الإشعار ───── */
+
+function notify_(name, going, wth, count, updated) {
+  if (!NOTIFY) return;
+  try {
+    var to = Session.getEffectiveUser().getEmail();
+    if (!to) return;
+    var st = going ? 'أكّد الحضور ✅' : 'اعتذر';
+    var body = name + ' ' + st + '\n';
+    if (going) {
+      body += 'العدد: ' + count + '\n';
+      if (wth) body += 'ومعه: ' + wth + '\n';
+    }
+    if (updated) body += '(تعديل على رد سابق)\n';
+    body += '\nالمجموع المؤكد الآن: ' + stats_().heads + ' شخص\n' + sheetUrl_();
+
+    MailApp.sendEmail(to, 'رد جديد على الدعوة — ' + name, body);
+  } catch (err) {}
 }
 
 /* ───── الجدول ───── */
@@ -81,10 +116,10 @@ function sheet_() {
   var sh = ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);
 
   if (sh.getLastRow() === 0) {
-    sh.appendRow(['الوقت', 'الاسم', 'الحالة', 'عدد الحضور']);
+    sh.appendRow(['الوقت', 'الاسم', 'الحالة', 'المرافقون', 'العدد']);
     sh.setFrozenRows(1);
-    sh.getRange('A1:D1').setFontWeight('bold').setBackground('#F6E7D0').setFontColor('#655723');
-    sh.setColumnWidth(1, 150); sh.setColumnWidth(2, 220);
+    sh.getRange('A1:E1').setFontWeight('bold').setBackground('#F6E7D0').setFontColor('#655723');
+    sh.setColumnWidth(1, 150); sh.setColumnWidth(2, 200); sh.setColumnWidth(4, 280);
     try { sh.setRightToLeft(true); } catch (err) {}
   }
   return sh;
@@ -102,7 +137,8 @@ function readAll_() {
       t: v[i][0] ? Utilities.formatDate(new Date(v[i][0]), tz, 'dd/MM · HH:mm') : '',
       n: String(v[i][1]),
       s: String(v[i][2]),
-      c: Number(v[i][3]) || 0
+      w: String(v[i][3] || ''),
+      c: Number(v[i][4]) || 0
     });
   }
   return out.reverse();
