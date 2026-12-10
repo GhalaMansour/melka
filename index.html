@@ -53,7 +53,8 @@ body.locked{overflow:hidden;height:100svh}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 
 .kicker{
-  font-size:12px;font-weight:400;letter-spacing:.44em;color:var(--gold);
+  font-size:14px;font-weight:400;color:var(--gold);
+  letter-spacing:0;word-spacing:.55em;
   opacity:0;animation:up .85s var(--ease) .15s forwards;
 }
 .mark{position:relative;margin:34px 0 36px;opacity:0;animation:pop 1.05s var(--ease) .3s forwards}
@@ -68,7 +69,7 @@ body.locked{overflow:hidden;height:100svh}
 
 .tap{cursor:pointer;opacity:0;animation:up .85s var(--ease) .64s forwards}
 .tap .line{display:block;width:38px;height:1px;margin:0 auto 16px;background:linear-gradient(to left,transparent,rgba(148,125,78,.55),transparent)}
-.tap .pulse{display:inline-block;font-size:12.5px;font-weight:400;letter-spacing:.24em;color:var(--gold);animation:breathe 2.9s ease-in-out infinite}
+.tap .pulse{display:inline-block;font-size:13.5px;font-weight:400;letter-spacing:0;word-spacing:.4em;color:var(--gold);animation:breathe 2.9s ease-in-out infinite}
 @keyframes breathe{0%,100%{opacity:.48}50%{opacity:1}}
 
 /* ════ المحتوى ════ */
@@ -189,7 +190,7 @@ input::placeholder{color:#BCB08E;font-weight:300;font-size:14.5px}
 
 <div id="seal" role="button" tabindex="0" aria-label="افتح الدعوة">
   <div class="sealbox">
-    <div class="kicker">دعـوة خـاصـة</div>
+    <div class="kicker">دعوة خاصة</div>
     <div class="mark"><img src="logo.svg" alt="غلا ومحمد"></div>
     <div class="tap"><span class="line"></span><span class="pulse">اضغط للفتح</span></div>
   </div>
