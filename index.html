@@ -129,6 +129,8 @@ input[type=text]{
   border-radius:11px;outline:none;transition:border-color .2s, box-shadow .2s;
 }
 input[type=text]:focus{border-color:var(--apricot);box-shadow:0 0 0 3px rgba(223,153,90,.16)}
+/* [hidden] وحدها تخسر أمام قاعدة display في الورقة */
+[hidden]{display:none !important}
 .named{text-align:center;margin:2px 0 4px}
 .named .nlab{display:block;font-size:12px;font-weight:400;color:var(--gold);letter-spacing:0;word-spacing:.1em;margin-bottom:5px}
 .named .nval{display:block;font-size:19px;font-weight:500;color:var(--olive-d);line-height:1.6}
