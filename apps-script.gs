@@ -24,7 +24,7 @@ function doGet(e) {
   var p = (e && e.parameter) || {};
 
   if (p.save) {
-    return json_(save_({ name: p.name, going: p.going === '1', wth: p.wth }));
+    return json_(save_({ name: p.name, going: p.going === '1', wth: p.wth, rid: p.rid }));
   }
   if (p.list) {
     if (String(p.list) !== ADMIN_KEY) return json_({ ok: false, msg: 'مفتاح غير صحيح' });
@@ -45,6 +45,7 @@ function save_(d) {
   var name = String(d.name || '').trim().replace(/\s+/g, ' ').slice(0, 80);
   if (name.length < 2) return { ok: false, msg: 'الاسم ناقص' };
 
+  var rid   = String(d.rid || '').trim().slice(0, 40);
   var going = !!d.going;
   var wth   = going ? String(d.wth || '').trim().slice(0, 300) : '';
   var count = going ? 1 + countNames_(wth) : 0;
@@ -55,14 +56,18 @@ function save_(d) {
   try {
     var sh = sheet_();
     var vals = sh.getDataRange().getValues();
-    var row = [new Date(), name, going ? 'حاضر' : 'معتذر', wth, count];
+    var row = [new Date(), name, going ? 'حاضر' : 'معتذر', wth, count, rid];
     var updated = false;
 
-    for (var i = 1; i < vals.length; i++) {
-      if (String(vals[i][1]).trim() === name) {
-        sh.getRange(i + 1, 1, 1, 5).setValues([row]);
-        updated = true;
-        break;
+    /* نطابق على معرّف الجهاز لا على الاسم: ضيفتان باسم «سارة»
+       من جهازين = صفّان منفصلان، ونفس الضيفة لو عدّلت ردّها = تحديث. */
+    if (rid) {
+      for (var i = 1; i < vals.length; i++) {
+        if (String(vals[i][5] || '').trim() === rid) {
+          sh.getRange(i + 1, 1, 1, 6).setValues([row]);
+          updated = true;
+          break;
+        }
       }
     }
     if (!updated) sh.appendRow(row);
@@ -116,10 +121,11 @@ function sheet_() {
   var sh = ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);
 
   if (sh.getLastRow() === 0) {
-    sh.appendRow(['الوقت', 'الاسم', 'الحالة', 'المرافقون', 'العدد']);
+    sh.appendRow(['الوقت', 'الاسم', 'الحالة', 'المرافقون', 'العدد', 'معرّف']);
     sh.setFrozenRows(1);
-    sh.getRange('A1:E1').setFontWeight('bold').setBackground('#F6E7D0').setFontColor('#655723');
+    sh.getRange('A1:F1').setFontWeight('bold').setBackground('#F6E7D0').setFontColor('#655723');
     sh.setColumnWidth(1, 150); sh.setColumnWidth(2, 200); sh.setColumnWidth(4, 280);
+    try { sh.hideColumns(6); } catch (err) {}
     try { sh.setRightToLeft(true); } catch (err) {}
   }
   return sh;

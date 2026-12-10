@@ -28,7 +28,7 @@
 :root{
   color-scheme:light;
   --sugar:#F6E7D0; --apricot-l:#F4C491; --apricot:#DF995A;
-  --olive:#999459; --olive-d:#655723; --gold:#947D4E; --paper:#FDF8F0;
+  --olive:#999459; --olive-d:#655723; --gold:#947D4E; --gold-d:#7A6639; --paper:#FDF8F0;
   --ease:cubic-bezier(.22,.9,.28,1);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -57,7 +57,7 @@ body.locked{overflow:hidden;height:100svh}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 
 .kicker{
-  font-size:14px;font-weight:400;color:var(--gold);
+  font-size:15.5px;font-weight:400;color:var(--gold-d);
   letter-spacing:0;word-spacing:.55em;
   opacity:0;animation:up .85s var(--ease) .15s forwards;
 }
@@ -73,7 +73,7 @@ body.locked{overflow:hidden;height:100svh}
 
 .tap{cursor:pointer;opacity:0;animation:up .85s var(--ease) .64s forwards}
 .tap .line{display:block;width:38px;height:1px;margin:0 auto 16px;background:linear-gradient(to left,transparent,rgba(148,125,78,.55),transparent)}
-.tap .pulse{display:inline-block;font-size:13.5px;font-weight:400;letter-spacing:0;word-spacing:.4em;color:var(--gold);animation:breathe 2.9s ease-in-out infinite}
+.tap .pulse{display:inline-block;font-size:15px;font-weight:500;letter-spacing:0;word-spacing:.4em;color:var(--gold-d);animation:breathe 2.9s ease-in-out infinite}
 @keyframes breathe{0%,100%{opacity:.48}50%{opacity:1}}
 
 /* ════ المحتوى ════ */
@@ -261,6 +261,18 @@ input::placeholder{color:#BCB08E;font-weight:300;font-size:14.5px}
 (function(){
   var $ = function(id){ return document.getElementById(id); };
   var going = null;
+  /* معرّف ثابت لكل جهاز: نفس الضيف لو عدّل ردّه = تحديث،
+     وضيفان باسم واحد من جهازين = صفّان منفصلان. */
+  var rid = function(){
+    var k = 'melka_rid', v = '';
+    try { v = localStorage.getItem(k) || ''; } catch(e){}
+    if(!v){
+      v = 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+      try { localStorage.setItem(k, v); } catch(e){}
+    }
+    return v;
+  };
+
   var ar = function(n){ return String(n).replace(/\d/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[d]; }); };
 
   var EV = {
@@ -396,7 +408,8 @@ input::placeholder{color:#BCB08E;font-weight:300;font-size:14.5px}
   }
   function getFallback(p){
     return fetch(API_URL + '?save=1&name=' + encodeURIComponent(p.name) +
-      '&going=' + (p.going ? 1 : 0) + '&wth=' + encodeURIComponent(p.wth),
+      '&going=' + (p.going ? 1 : 0) + '&wth=' + encodeURIComponent(p.wth) +
+      '&rid=' + encodeURIComponent(p.rid || ''),
       { redirect:'follow' }).then(function(r){ return r.json(); });
   }
 
@@ -409,7 +422,7 @@ input::placeholder{color:#BCB08E;font-weight:300;font-size:14.5px}
     }
 
     var list = going ? guests() : [];
-    var p = { name:name, going:going, wth:list.join('، ') };
+    var p = { name:name, going:going, wth:list.join('، '), rid:rid() };
 
     $('go').disabled = true; $('go').textContent = 'جاري الإرسال…'; $('err').textContent = '';
 
