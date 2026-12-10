@@ -400,6 +400,26 @@ input::placeholder{color:#BCB08E;font-weight:300;font-size:14.5px}
   }
   $('addg').onclick = addGuest;
 
+  /* لو سبق أن ردّت من هذا المتصفح: نعرض ردّها المسجّل ونخفي النموذج.
+     "تعديل ردي" يظهر في نفس الجلسة فقط، لا بعد إعادة فتح الرابط. */
+  (function restore(){
+    var raw = null;
+    try { raw = localStorage.getItem('melka_done'); } catch(e){}
+    if(!raw) return;
+    var v = null;
+    try { v = JSON.parse(raw); } catch(e){}
+    if(!v || !v.n) return;
+
+    var esc = function(t){ var d = document.createElement('div'); d.textContent = t; return d.innerHTML; };
+    $('form').style.display = 'none';
+    $('done').classList.add('show');
+    $('again').style.display = 'none';
+    $('dt').textContent = 'ردّك مسجّل: ' + v.n + ' — ' + (v.g ? 'سأحضر 🤍' : 'أعتذر');
+    $('dp').innerHTML = v.g
+      ? ((v.w ? 'ومعك: ' + esc(v.w) + '<br>' : '') + 'نراكم يوم الجمعة ٨ يناير')
+      : 'نفتقدكم، وشكرًا لإخبارنا 🤍';
+  })();
+
   /* ── الإرسال ── */
   function post(p){
     return fetch(API_URL, {
@@ -431,6 +451,11 @@ input::placeholder{color:#BCB08E;font-weight:300;font-size:14.5px}
     post(p).catch(function(){ return getFallback(p); })
       .then(function(res){
         if(!res || !res.ok) throw new Error((res && res.msg) || 'fail');
+        try {
+          localStorage.setItem('melka_done',
+            JSON.stringify({ n:name, g:going, w:p.wth }));
+        } catch(e){}
+
         $('form').style.display = 'none';
         $('done').classList.add('show');
         if(going){
