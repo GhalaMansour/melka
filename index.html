@@ -360,9 +360,14 @@ input::placeholder{color:#BCB08E;font-weight:300;font-size:14.5px}
   });
 
   /* ── تعبئة الاسم من الرابط ── */
+  /* solo=1: رابط باسم ضيفة واحدة بلا خانة مرافقين.
+     بدونه لا يتغيّر شيء في الرابط العام. */
+  var solo = false;
   try{
-    var g = new URLSearchParams(location.search).get('g');
+    var q = new URLSearchParams(location.search);
+    var g = q.get('g');
     if(g) $('nm').value = g.slice(0,60);
+    solo = q.get('solo') === '1';
   }catch(e){}
 
   /* ── الاختيار ── */
@@ -372,7 +377,7 @@ input::placeholder{color:#BCB08E;font-weight:300;font-size:14.5px}
       going = el.dataset.v === '1';
       Array.prototype.forEach.call(document.querySelectorAll('.opt'), function(o){ o.classList.remove('on'); });
       el.classList.add('on');
-      $('wbox').classList.toggle('show', going);
+      $('wbox').classList.toggle('show', going && !solo);
       $('err').textContent = '';
     }
     el.addEventListener('click', pick);
@@ -456,7 +461,7 @@ input::placeholder{color:#BCB08E;font-weight:300;font-size:14.5px}
       $('err').textContent = 'صفحة الرد تُجهَّز حاليًا — جرّب بعد قليل 🤍'; return;
     }
 
-    var list = going ? guests() : [];
+    var list = (going && !solo) ? guests() : [];
     var p = { name:name, going:going, wth:list.join('، ') };
     p.sub = token({ n:p.name, g:p.going, w:p.wth });
 
