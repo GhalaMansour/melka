@@ -129,6 +129,8 @@ input[type=text]{
   border-radius:11px;outline:none;transition:border-color .2s, box-shadow .2s;
 }
 input[type=text]:focus{border-color:var(--apricot);box-shadow:0 0 0 3px rgba(223,153,90,.16)}
+input[type=text][readonly]{background:rgba(148,125,78,.055);color:var(--olive-d);cursor:default}
+input[type=text][readonly]:focus{border-color:rgba(148,125,78,.3);box-shadow:none}
 input::placeholder{color:#BCB08E;font-weight:300;font-size:14.5px}
 
 .choice{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
@@ -368,6 +370,11 @@ input::placeholder{color:#BCB08E;font-weight:300;font-size:14.5px}
     var g = q.get('g');
     if(g) $('nm').value = g.slice(0,60);
     solo = q.get('solo') === '1';
+    /* دعوة مخصّصة باسمها: الاسم ثابت لا يُعدَّل. */
+    if(solo && g){
+      $('nm').readOnly = true;
+      $('nm').setAttribute('aria-readonly', 'true');
+    }
   }catch(e){}
 
   /* ── الاختيار ── */
