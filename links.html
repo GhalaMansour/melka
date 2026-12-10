@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>روابط الضيوف · غلا ومحمد</title>
+<meta name="theme-color" content="#F6E7D0">
+<link rel="icon" href="logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--sugar:#F6E7D0;--apricot:#DF995A;--olive:#999459;--olive-d:#655723;--gold:#947D4E;--paper:#FDF8F0;--ease:cubic-bezier(.22,.9,.28,1)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  margin:0;padding:22px 16px 60px;min-height:100svh;
+  font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;color:var(--olive-d);
+  background:var(--sugar);background-image:radial-gradient(120% 60% at 50% 0%, #FBF2E4 0%, var(--sugar) 60%, #EFDDC2 100%);
+  background-attachment:fixed;-webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:620px;margin:0 auto}
+h1{margin:0 0 4px;font-size:21px;font-weight:600;text-align:center}
+.sub{margin:0 0 22px;text-align:center;font-size:13px;font-weight:300;color:var(--gold);line-height:1.8}
+
+.panel{background:rgba(253,248,240,.75);border:1px solid rgba(148,125,78,.22);border-radius:16px;padding:20px 18px;box-shadow:0 10px 30px -18px rgba(101,87,35,.4);margin-bottom:16px}
+label{display:block;font-size:13px;font-weight:500;margin:0 0 7px}
+.tip{font-size:11.5px;font-weight:300;color:var(--gold);margin:0 0 9px;line-height:1.7}
+textarea{
+  width:100%;padding:13px 14px;font:400 14.5px 'IBM Plex Sans Arabic',sans-serif;color:var(--olive-d);
+  background:#fff;border:1px solid rgba(148,125,78,.3);border-radius:11px;outline:none;resize:vertical;
+  line-height:1.9;transition:border-color .2s,box-shadow .2s;
+}
+textarea:focus{border-color:var(--apricot);box-shadow:0 0 0 3px rgba(223,153,90,.16)}
+textarea::placeholder{color:#BCB08E;font-weight:300}
+.chk{display:flex;align-items:center;gap:9px;margin:18px 0 4px;font-size:14px;font-weight:400;color:var(--olive-d);cursor:pointer}
+.chk input{width:17px;height:17px;accent-color:#DF995A;cursor:pointer;flex:none}
+.btn{width:100%;margin-top:14px;padding:14px;border:0;border-radius:12px;cursor:pointer;font:600 15px 'IBM Plex Sans Arabic',sans-serif;color:#fff;background:linear-gradient(135deg,#6E6029,var(--olive-d));box-shadow:0 10px 24px -12px rgba(101,87,35,.9);transition:transform .15s var(--ease)}
+.btn:active{transform:scale(.985)}
+
+.count{text-align:center;font-size:13px;font-weight:500;color:var(--gold);margin:4px 0 14px}
+.count b{color:var(--apricot);font-weight:600}
+
+.row{display:flex;align-items:center;gap:9px;background:rgba(253,248,240,.82);border:1px solid rgba(148,125,78,.18);border-radius:12px;padding:11px 13px;margin-bottom:8px}
+.nm{flex:1;font-size:14.5px;font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mini{flex:none;padding:8px 13px;border-radius:9px;border:1px solid rgba(148,125,78,.3);background:#fff;color:var(--olive-d);font:500 12.5px 'IBM Plex Sans Arabic',sans-serif;cursor:pointer;text-decoration:none;transition:all .2s var(--ease)}
+.mini:active{transform:scale(.95)}
+.mini.wa{background:var(--apricot);border-color:var(--apricot);color:#fff}
+.mini.ok{background:var(--olive);border-color:var(--olive);color:#fff}
+.msg{text-align:center;font-size:13.5px;font-weight:300;color:var(--gold);padding:22px 0;line-height:1.9}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>روابط الضيوف</h1>
+  <p class="sub">كل ضيف يوصله رابط باسمه — اسمه يكون مكتوب له مسبقًا</p>
+
+  <div class="panel">
+    <label for="names">أسماء الضيوف</label>
+    <p class="tip">اسم في كل سطر. وإذا حطيتي الجوال بعد فاصلة، الزر يفتح محادثته مباشرة.<br>مثال: <code>أم خالد، 0501234567</code></p>
+    <textarea id="names" rows="7" placeholder="أم خالد، 0501234567&#10;سارة الفقيه&#10;هيا المنصور، 0559876543"></textarea>
+
+    <label for="tpl" style="margin-top:18px">نص الرسالة</label>
+    <p class="tip">اكتبي <code>{الاسم}</code> مكان اسم الضيف، و<code>{الرابط}</code> مكان الرابط.</p>
+    <textarea id="tpl" rows="4">السلام عليكم {الاسم} 🤍
+يسعدنا دعوتكم لحضور حفل عقد قراننا
+
+{الرابط}</textarea>
+
+    <label class="chk"><input type="checkbox" id="allow"> أسمح لهم بإضافة مرافقين</label>
+    <p class="tip">بدون هذا، كل رابط يرد عن صاحبه فقط — واسمه ثابت لا يُعدَّل.</p>
+
+    <button class="btn" id="go">جهّز الروابط</button>
+  </div>
+
+  <div class="count hide" id="cnt"></div>
+  <div id="out"></div>
+</div>
+
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var BASE = location.href.replace(/links\.html.*$/, '');
+
+  function esc(s){ var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+  function phone(raw){
+    var p = String(raw || '').replace(/[^\d]/g, '');
+    if(!p) return '';
+    if(p.indexOf('966') === 0) return p;
+    if(p.indexOf('05') === 0)  return '966' + p.slice(1);
+    if(p.indexOf('5')  === 0 && p.length === 9) return '966' + p;
+    return p;
+  }
+
+  $('go').onclick = function(){
+    var tpl = $('tpl').value;
+    var lines = $('names').value.split('\n')
+      .map(function(l){ return l.trim(); })
+      .filter(function(l){ return l.length > 1; });
+
+    if(!lines.length){
+      $('out').innerHTML = '<div class="msg">اكتبي أسماء الضيوف فوق 🤍</div>';
+      $('cnt').classList.add('hide');
+      return;
+    }
+
+    var html = lines.map(function(line, i){
+      var parts = line.split(/[،,]/);
+      var name  = parts[0].trim();
+      var tel   = parts.length > 1 ? phone(parts[1]) : '';
+      var link  = BASE + '?g=' + encodeURIComponent(name)
+                       + ($('allow').checked ? '' : '&solo=1');
+      var text  = tpl.replace(/\{الاسم\}/g, name).replace(/\{الرابط\}/g, link);
+      var wa    = 'https://wa.me/' + tel + '?text=' + encodeURIComponent(text);
+
+      return '<div class="row">' +
+          '<span class="nm">' + esc(name) + '</span>' +
+          '<button class="mini" data-link="' + esc(link) + '" data-i="' + i + '">نسخ</button>' +
+          '<a class="mini wa" href="' + esc(wa) + '" target="_blank" rel="noopener">واتساب</a>' +
+        '</div>';
+    }).join('');
+
+    $('out').innerHTML = html;
+    $('cnt').innerHTML = 'جاهز: <b>' + lines.length + '</b> ضيف';
+    $('cnt').classList.remove('hide');
+  };
+
+  $('out').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-link]');
+    if(!b) return;
+    var txt = b.dataset.link;
+    var done = function(){
+      var old = b.textContent;
+      b.textContent = 'تم ✓'; b.classList.add('ok');
+      setTimeout(function(){ b.textContent = old; b.classList.remove('ok'); }, 1400);
+    };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(done, function(){});
+    }else{
+      var ta = document.createElement('textarea');
+      ta.value = txt; document.body.appendChild(ta); ta.select();
+      try{ document.execCommand('copy'); done(); }catch(err){}
+      ta.remove();
+    }
+  });
+})();
+</script>
+</body>
+</html>
