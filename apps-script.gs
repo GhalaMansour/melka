@@ -27,6 +27,11 @@ function doGet(e) {
     return json_(save_({ name: p.name, going: p.going === '1', wth: p.wth, sub: p.sub }));
   }
   if (p.list) {
+    /* حارس: ما دام المفتاح على قيمته الافتراضية أو قصيرًا، لا نكشف
+       أسماء الضيوف لأحد — حتى لو نُسي تغييره. */
+    if (ADMIN_KEY === 'CHANGE_ME' || String(ADMIN_KEY).length < 6) {
+      return json_({ ok: false, msg: 'غيّري ADMIN_KEY في السكربت أولًا (٦ أحرف فأكثر)' });
+    }
     if (String(p.list) !== ADMIN_KEY) return json_({ ok: false, msg: 'مفتاح غير صحيح' });
     return json_({ ok: true, rows: readAll_(), stats: stats_(), sheet: sheetUrl_() });
   }

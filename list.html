@@ -102,6 +102,10 @@ input::placeholder{color:#BCB08E;font-weight:300}
   try{ saved = localStorage.getItem('melka_key'); }catch(e){}
 
   function load(key){
+    if(typeof API_URL !== 'string' || API_URL.indexOf('https://') !== 0){
+      $('gerr').textContent = 'لم يُربط رابط Apps Script بعد في config.js';
+      return;
+    }
     $('open').disabled = true; $('open').textContent = 'جاري الفتح…'; $('gerr').textContent = '';
     fetch(API_URL + '?list=' + encodeURIComponent(key), { redirect:'follow' })
       .then(function(r){ return r.json(); })
