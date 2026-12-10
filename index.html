@@ -377,6 +377,9 @@ input::placeholder{color:#BCB08E;font-weight:300;font-size:14px}
     var name = $('nm').value.trim().replace(/\s+/g,' ');
     if(name.length < 2){ $('err').textContent = 'اكتب اسمك من فضلك'; $('nm').focus(); return; }
     if(going === null){ $('err').textContent = 'اختر: سأحضر أو أعتذر'; return; }
+    if(typeof API_URL !== 'string' || API_URL.indexOf('https://') !== 0){
+      $('err').textContent = 'صفحة الرد تُجهَّز حاليًا — جرّب بعد قليل 🤍'; return;
+    }
 
     var list = going ? guests() : [];
     var p = { name:name, going:going, wth:list.join('، ') };
