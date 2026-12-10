@@ -24,7 +24,7 @@ function doGet(e) {
   var p = (e && e.parameter) || {};
 
   if (p.save) {
-    return json_(save_({ name: p.name, going: p.going === '1', wth: p.wth, rid: p.rid }));
+    return json_(save_({ name: p.name, going: p.going === '1', wth: p.wth, sub: p.sub }));
   }
   if (p.list) {
     if (String(p.list) !== ADMIN_KEY) return json_({ ok: false, msg: 'مفتاح غير صحيح' });
@@ -45,7 +45,7 @@ function save_(d) {
   var name = String(d.name || '').trim().replace(/\s+/g, ' ').slice(0, 80);
   if (name.length < 2) return { ok: false, msg: 'الاسم ناقص' };
 
-  var rid   = String(d.rid || '').trim().slice(0, 40);
+  var sub   = String(d.sub || '').trim().slice(0, 48);
   var going = !!d.going;
   var wth   = going ? String(d.wth || '').trim().slice(0, 300) : '';
   var count = going ? 1 + countNames_(wth) : 0;
@@ -53,38 +53,34 @@ function save_(d) {
   var lock = LockService.getScriptLock();
   try { lock.waitLock(20000); } catch (err) { return { ok: false, msg: 'ازدحام، جرّب بعد ثانية' }; }
 
+  var saved = false;
   try {
     var sh = sheet_();
     var vals = sh.getDataRange().getValues();
-    /* لا نستبدل أي رد أبدًا — كل رد صفّ جديد.
-       ونعلّم التكرار حتى تراجعه غلا بنفسها. */
-    var sameDev = 0, otherDev = 0;
-    for (var i = 1; i < vals.length; i++) {
-      if (String(vals[i][1] || '').trim() !== name) continue;
-      if (rid && String(vals[i][5] || '').trim() === rid) sameDev++;
-      else otherDev++;
+    /* سجلّ ردود فقط: كل إرسال صفّ جديد، بلا حذف ولا استبدال ولا دمج.
+       الاستثناء الوحيد: نفس عملية الإرسال لو تكرّرت لسبب تقني
+       (انقطع النت قبل وصول التأكيد فأعادت الصفحة المحاولة)
+       نتعرّف عليها برمزها ولا نسجّلها مرتين. */
+    if (sub) {
+      for (var i = 1; i < vals.length; i++) {
+        if (String(vals[i][5] || '').trim() === sub) {
+          return { ok: true, repeat: true };
+        }
+      }
     }
 
-    var note = '';
-    if (sameDev)      note = 'تعديل من نفس الجهاز — الأحدث هو المعتمد';
-    else if (otherDev) note = 'اسم مكرر من جهاز آخر — راجعيه';
-
-    sh.appendRow([new Date(), name, going ? 'حاضر' : 'معتذر', wth, count, rid, note]);
-
-    if (note) {
-      try {
-        sh.getRange(sh.getLastRow(), 1, 1, 7)
-          .setBackground(sameDev ? '#FFF4D6' : '#FBE3E0');
-      } catch (err) {}
-    }
-
-    notify_(name, going, wth, count, note);
-    return { ok: true, dup: note };
+    sh.appendRow([new Date(), name, going ? 'حاضر' : 'معتذر', wth, count, sub]);
+    saved = true;
   } catch (err) {
     return { ok: false, msg: 'ما انحفظ، جرّب مرة ثانية' };
   } finally {
     lock.releaseLock();
   }
+
+  /* الإشعار بعد تحرير القفل: إرسال البريد يستغرق وقتًا،
+     ولا يصح أن يعطّل ردود بقية الضيوف. وفشله لا يمسّ الصف المحفوظ. */
+  if (saved) notify_(name, going, wth, count);
+  return { ok: true };
 }
 
 function countNames_(s) {
@@ -96,7 +92,7 @@ function countNames_(s) {
 
 /* ───── الإشعار ───── */
 
-function notify_(name, going, wth, count, note) {
+function notify_(name, going, wth, count) {
   if (!NOTIFY) return;
   try {
     var to = Session.getEffectiveUser().getEmail();
@@ -107,8 +103,7 @@ function notify_(name, going, wth, count, note) {
       body += 'العدد: ' + count + '\n';
       if (wth) body += 'ومعه: ' + wth + '\n';
     }
-    if (note) body += '⚠ ' + note + '\n';
-    body += '\nالمجموع المؤكد الآن: ' + stats_().heads + ' شخص\n' + sheetUrl_();
+    body += '\nعدد الردود الآن: ' + stats_().total + '\n' + sheetUrl_();
 
     MailApp.sendEmail(to, 'رد جديد على الدعوة — ' + name, body);
   } catch (err) {}
@@ -127,10 +122,10 @@ function sheet_() {
   var sh = ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);
 
   if (sh.getLastRow() === 0) {
-    sh.appendRow(['الوقت', 'الاسم', 'الحالة', 'المرافقون', 'العدد', 'معرّف', 'ملاحظة']);
+    sh.appendRow(['الوقت', 'الاسم', 'الحالة', 'المرافقون', 'العدد', 'رمز الإرسال']);
     sh.setFrozenRows(1);
-    sh.getRange('A1:G1').setFontWeight('bold').setBackground('#F6E7D0').setFontColor('#655723');
-    sh.setColumnWidth(1, 150); sh.setColumnWidth(2, 200); sh.setColumnWidth(4, 280); sh.setColumnWidth(7, 260);
+    sh.getRange('A1:F1').setFontWeight('bold').setBackground('#F6E7D0').setFontColor('#655723');
+    sh.setColumnWidth(1, 150); sh.setColumnWidth(2, 200); sh.setColumnWidth(4, 280);
     try { sh.hideColumns(6); } catch (err) {}
     try { sh.setRightToLeft(true); } catch (err) {}
   }
@@ -150,22 +145,19 @@ function readAll_() {
       n: String(v[i][1]),
       s: String(v[i][2]),
       w: String(v[i][3] || ''),
-      c: Number(v[i][4]) || 0,
-      d: String(v[i][6] || '')
+      c: Number(v[i][4]) || 0
     });
   }
   return out.reverse();
 }
 
 function stats_() {
-  /* readAll_ يرجع الأحدث أولًا. نحسب أحدث رد لكل اسم فقط،
-     حتى لا يضخّم التكرار العدد — والتكرارات تُعدّ على حدة لتراجعيها. */
-  var r = readAll_(), seen = {}, yes = 0, no = 0, heads = 0, dups = 0;
+  /* عدّ الردود فقط — لا إجمالي حضور تلقائي.
+     جمع المرافقين عبر الردود قد يحسب الشخص مرتين،
+     فالمراجعة والاعتماد لغلا وحدها. */
+  var r = readAll_(), yes = 0, no = 0;
   for (var i = 0; i < r.length; i++) {
-    var k = String(r[i].n || '').trim();
-    if (seen[k]) { dups++; continue; }
-    seen[k] = true;
-    if (r[i].s === 'حاضر') { yes++; heads += r[i].c; } else { no++; }
+    if (r[i].s === 'حاضر') yes++; else no++;
   }
-  return { yes: yes, no: no, heads: heads, total: r.length, dups: dups };
+  return { yes: yes, no: no, total: r.length };
 }

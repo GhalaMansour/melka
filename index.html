@@ -261,17 +261,18 @@ input::placeholder{color:#BCB08E;font-weight:300;font-size:14.5px}
 (function(){
   var $ = function(id){ return document.getElementById(id); };
   var going = null;
-  /* معرّف ثابت لكل جهاز: نفس الضيف لو عدّل ردّه = تحديث،
-     وضيفان باسم واحد من جهازين = صفّان منفصلان. */
-  var rid = function(){
-    var k = 'melka_rid', v = '';
-    try { v = localStorage.getItem(k) || ''; } catch(e){}
-    if(!v){
-      v = 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
-      try { localStorage.setItem(k, v); } catch(e){}
+  /* رمز لكل عملية إرسال: يمنع تسجيل نفس الرد مرتين لو أعادت
+     الصفحة المحاولة بعد انقطاع الشبكة. يتجدّد فقط لو غيّرت
+     الضيفة ردّها فعلًا، فيُسجَّل كرد جديد مستقل. */
+  var subKey = '', subTok = '';
+  function token(data){
+    var k = JSON.stringify(data);
+    if(k !== subKey){
+      subKey = k;
+      subTok = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
     }
-    return v;
-  };
+    return subTok;
+  }
 
   var ar = function(n){ return String(n).replace(/\d/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[d]; }); };
 
@@ -409,7 +410,7 @@ input::placeholder{color:#BCB08E;font-weight:300;font-size:14.5px}
   function getFallback(p){
     return fetch(API_URL + '?save=1&name=' + encodeURIComponent(p.name) +
       '&going=' + (p.going ? 1 : 0) + '&wth=' + encodeURIComponent(p.wth) +
-      '&rid=' + encodeURIComponent(p.rid || ''),
+      '&sub=' + encodeURIComponent(p.sub || ''),
       { redirect:'follow' }).then(function(r){ return r.json(); });
   }
 
@@ -422,7 +423,8 @@ input::placeholder{color:#BCB08E;font-weight:300;font-size:14.5px}
     }
 
     var list = going ? guests() : [];
-    var p = { name:name, going:going, wth:list.join('، '), rid:rid() };
+    var p = { name:name, going:going, wth:list.join('، ') };
+    p.sub = token({ n:p.name, g:p.going, w:p.wth });
 
     $('go').disabled = true; $('go').textContent = 'جاري الإرسال…'; $('err').textContent = '';
 
