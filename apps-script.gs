@@ -40,13 +40,22 @@ function json_(o) {
 
 /* ───── الحفظ ───── */
 
+/* نص الضيوف يُحفظ حرفيًا: ما يبدأ بـ = + - @ تفسّره Sheets كصيغة. */
+function safe_(t) {
+  t = String(t == null ? '' : t);
+  return /^[=+\-@\t\r]/.test(t) ? "'" + t : t;
+}
+
 function save_(d) {
   d = d || {};
   var name = String(d.name || '').trim().replace(/\s+/g, ' ').slice(0, 80);
   if (name.length < 2) return { ok: false, msg: 'الاسم ناقص' };
 
-  var sub   = String(d.sub || '').trim().slice(0, 48);
-  var going = !!d.going;
+  var sub = String(d.sub || '').trim().slice(0, 48);
+  if (!/^[A-Za-z0-9_-]{6,48}$/.test(sub)) return { ok: false, msg: 'رمز الإرسال ناقص' };
+
+  /* نوع صريح: نص "false" أو أي قيمة غريبة لا تُعدّ حضورًا */
+  var going = (d.going === true || d.going === 1 || d.going === '1');
   var wth   = going ? String(d.wth || '').trim().slice(0, 300) : '';
   var count = going ? 1 + countNames_(wth) : 0;
 
@@ -69,7 +78,8 @@ function save_(d) {
       }
     }
 
-    sh.appendRow([new Date(), name, going ? 'حاضر' : 'معتذر', wth, count, sub]);
+    sh.appendRow([new Date(), safe_(name), going ? 'حاضر' : 'معتذر', safe_(wth), count, sub]);
+    SpreadsheetApp.flush();   /* تثبيت الكتابة قبل تحرير القفل */
     saved = true;
   } catch (err) {
     return { ok: false, msg: 'ما انحفظ، جرّب مرة ثانية' };
@@ -116,8 +126,14 @@ function sheet_() {
   var id = props.getProperty('SS_ID');
   var ss = null;
 
-  if (id) { try { ss = SpreadsheetApp.openById(id); } catch (err) { ss = null; } }
-  if (!ss) { ss = SpreadsheetApp.create(FILE_NAME); props.setProperty('SS_ID', ss.getId()); }
+  /* جدول واحد للأبد: إذا كانت الهوية محفوظة وتعذّر فتحها فهذا خطأ
+     مؤقت، لا سبب لإنشاء ملف جديد تتوزّع عليه الردود. */
+  if (id) {
+    ss = SpreadsheetApp.openById(id);   /* يرمي خطأً واضحًا عند الفشل */
+  } else {
+    ss = SpreadsheetApp.create(FILE_NAME);
+    props.setProperty('SS_ID', ss.getId());
+  }
 
   var sh = ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);
 
