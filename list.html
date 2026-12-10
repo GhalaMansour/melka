@@ -34,7 +34,15 @@ input::placeholder{color:#BCB08E;font-weight:300}
 .btn:active{transform:scale(.985)}
 .btn:disabled{opacity:.55}
 
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px}
+.dupbar{display:none;width:100%;align-items:center;gap:8px;margin-bottom:16px;padding:10px 13px;
+  background:#FDF0DC;border:1px solid #E7C389;border-radius:11px;color:#8A5A14;
+  font:500 13.5px "IBM Plex Sans Arabic",sans-serif;cursor:pointer;text-align:right}
+.dupbar.on{display:flex}
+.dupbar.act{background:#F6DDB4;border-color:#D29A4E}
+.badge{display:inline-block;margin-right:7px;padding:2px 8px;border-radius:7px;
+  font-size:11px;font-weight:500;background:#FDF0DC;color:#8A5A14;border:1px solid #EFD3A6;white-space:nowrap}
+.badge.o{background:#FBE3E0;color:#9A3B2E;border-color:#EEBAB2}
 .st{background:rgba(253,248,240,.8);border:1px solid rgba(148,125,78,.2);border-radius:14px;padding:16px 8px;text-align:center}
 .st b{display:block;font-size:27px;font-weight:600;line-height:1.2}
 .st span{font-size:11.5px;font-weight:300;color:var(--gold)}
@@ -81,6 +89,7 @@ input::placeholder{color:#BCB08E;font-weight:300}
       <div class="st n"><b id="sn">0</b><span>معتذر</span></div>
       <div class="st h"><b id="sh">0</b><span>إجمالي الأشخاص</span></div>
     </div>
+    <div class="dupbar" id="dupbar">⚠ <span id="dupn">0</span> رد مكرر يحتاج مراجعتك — اضغطي لعرضها</div>
 
     <div class="tools">
       <input type="text" id="q" placeholder="ابحثي عن اسم…">
@@ -96,7 +105,7 @@ input::placeholder{color:#BCB08E;font-weight:300}
 <script>
 (function(){
   var $ = function(id){ return document.getElementById(id); };
-  var all = [];
+  var all = [], dupOnly = false;
 
   var saved = null;
   try{ saved = localStorage.getItem('melka_key'); }catch(e){}
@@ -112,6 +121,9 @@ input::placeholder{color:#BCB08E;font-weight:300}
         $('sy').textContent = res.stats.yes;
         $('sn').textContent = res.stats.no;
         $('sh').textContent = res.stats.heads;
+        var dn = res.stats.dups || 0;
+        $('dupn').textContent = dn;
+        $('dupbar').className = 'dupbar' + (dn ? ' on' : '') + (dupOnly ? ' act' : '');
         if(res.sheet) $('sheet').href = res.sheet; else $('sheet').style.display='none';
         $('gate').classList.add('hide');
         $('view').classList.remove('hide');
@@ -124,11 +136,19 @@ input::placeholder{color:#BCB08E;font-weight:300}
       .then(function(){ $('open').disabled = false; $('open').textContent = 'فتح القائمة'; });
   }
 
+  $('dupbar').onclick = function(){
+    dupOnly = !dupOnly;
+    $('dupbar').classList.toggle('act', dupOnly);
+    $('dupbar').firstChild.nodeValue = dupOnly ? '⚠ المكرر فقط — اضغطي للرجوع · ' : '⚠ ';
+    draw();
+  };
+
   function esc(s){ var d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
 
   function draw(){
     var term = $('q').value.trim();
     var list = term ? all.filter(function(r){ return r.n.indexOf(term) > -1 || (r.w || '').indexOf(term) > -1; }) : all;
+    if (dupOnly) list = list.filter(function(r){ return !!r.d; });
     if(!list.length){
       $('rows').innerHTML = '<div class="msg">' + (all.length ? 'ما فيه اسم بهذا البحث' : 'ما وصل أي رد بعد 🤍') + '</div>';
       return;
@@ -138,7 +158,8 @@ input::placeholder{color:#BCB08E;font-weight:300}
       return '<div class="row' + (yes ? '' : ' no') + '">' +
         '<i class="dot ' + (yes ? 'y' : 'n') + '"></i>' +
         '<div class="who"><span class="nm">' + esc(r.n) + '</span>' +
-        (yes && r.w ? '<span class="wl">ومعه: ' + esc(r.w) + '</span>' : '') + '</div>' +
+        (yes && r.w ? '<span class="wl">ومعه: ' + esc(r.w) + '</span>' : '') +
+        (r.d ? '<span class="badge' + (r.d.indexOf('جهاز آخر') > -1 ? ' o' : '') + '">' + esc(r.d) + '</span>' : '') + '</div>' +
         (yes && r.c > 1 ? '<span class="cnt">' + r.c + '</span>' : '') +
         '<span class="tm">' + esc(r.t) + '</span>' +
       '</div>';

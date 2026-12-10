@@ -56,27 +56,30 @@ function save_(d) {
   try {
     var sh = sheet_();
     var vals = sh.getDataRange().getValues();
-    var row = [new Date(), name, going ? 'حاضر' : 'معتذر', wth, count, rid];
-    var updated = false;
-
-    /* نطابق على «الجهاز + الاسم» معًا:
-       - نفس الضيفة تعدّل ردّها من جوالها      -> تحديث صفّها
-       - أختها تردّ من نفس الجوال باسم مختلف   -> صفّ جديد
-       - ضيفة ثانية اسمها «سارة» من جوال آخر   -> صفّ جديد  */
-    if (rid) {
-      for (var i = 1; i < vals.length; i++) {
-        if (String(vals[i][5] || '').trim() === rid &&
-            String(vals[i][1] || '').trim() === name) {
-          sh.getRange(i + 1, 1, 1, 6).setValues([row]);
-          updated = true;
-          break;
-        }
-      }
+    /* لا نستبدل أي رد أبدًا — كل رد صفّ جديد.
+       ونعلّم التكرار حتى تراجعه غلا بنفسها. */
+    var sameDev = 0, otherDev = 0;
+    for (var i = 1; i < vals.length; i++) {
+      if (String(vals[i][1] || '').trim() !== name) continue;
+      if (rid && String(vals[i][5] || '').trim() === rid) sameDev++;
+      else otherDev++;
     }
-    if (!updated) sh.appendRow(row);
 
-    notify_(name, going, wth, count, updated);
-    return { ok: true, updated: updated };
+    var note = '';
+    if (sameDev)      note = 'تعديل من نفس الجهاز — الأحدث هو المعتمد';
+    else if (otherDev) note = 'اسم مكرر من جهاز آخر — راجعيه';
+
+    sh.appendRow([new Date(), name, going ? 'حاضر' : 'معتذر', wth, count, rid, note]);
+
+    if (note) {
+      try {
+        sh.getRange(sh.getLastRow(), 1, 1, 7)
+          .setBackground(sameDev ? '#FFF4D6' : '#FBE3E0');
+      } catch (err) {}
+    }
+
+    notify_(name, going, wth, count, note);
+    return { ok: true, dup: note };
   } catch (err) {
     return { ok: false, msg: 'ما انحفظ، جرّب مرة ثانية' };
   } finally {
@@ -93,7 +96,7 @@ function countNames_(s) {
 
 /* ───── الإشعار ───── */
 
-function notify_(name, going, wth, count, updated) {
+function notify_(name, going, wth, count, note) {
   if (!NOTIFY) return;
   try {
     var to = Session.getEffectiveUser().getEmail();
@@ -104,7 +107,7 @@ function notify_(name, going, wth, count, updated) {
       body += 'العدد: ' + count + '\n';
       if (wth) body += 'ومعه: ' + wth + '\n';
     }
-    if (updated) body += '(تعديل على رد سابق)\n';
+    if (note) body += '⚠ ' + note + '\n';
     body += '\nالمجموع المؤكد الآن: ' + stats_().heads + ' شخص\n' + sheetUrl_();
 
     MailApp.sendEmail(to, 'رد جديد على الدعوة — ' + name, body);
@@ -124,10 +127,10 @@ function sheet_() {
   var sh = ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);
 
   if (sh.getLastRow() === 0) {
-    sh.appendRow(['الوقت', 'الاسم', 'الحالة', 'المرافقون', 'العدد', 'معرّف']);
+    sh.appendRow(['الوقت', 'الاسم', 'الحالة', 'المرافقون', 'العدد', 'معرّف', 'ملاحظة']);
     sh.setFrozenRows(1);
-    sh.getRange('A1:F1').setFontWeight('bold').setBackground('#F6E7D0').setFontColor('#655723');
-    sh.setColumnWidth(1, 150); sh.setColumnWidth(2, 200); sh.setColumnWidth(4, 280);
+    sh.getRange('A1:G1').setFontWeight('bold').setBackground('#F6E7D0').setFontColor('#655723');
+    sh.setColumnWidth(1, 150); sh.setColumnWidth(2, 200); sh.setColumnWidth(4, 280); sh.setColumnWidth(7, 260);
     try { sh.hideColumns(6); } catch (err) {}
     try { sh.setRightToLeft(true); } catch (err) {}
   }
@@ -147,16 +150,22 @@ function readAll_() {
       n: String(v[i][1]),
       s: String(v[i][2]),
       w: String(v[i][3] || ''),
-      c: Number(v[i][4]) || 0
+      c: Number(v[i][4]) || 0,
+      d: String(v[i][6] || '')
     });
   }
   return out.reverse();
 }
 
 function stats_() {
-  var r = readAll_(), yes = 0, no = 0, heads = 0;
+  /* readAll_ يرجع الأحدث أولًا. نحسب أحدث رد لكل اسم فقط،
+     حتى لا يضخّم التكرار العدد — والتكرارات تُعدّ على حدة لتراجعيها. */
+  var r = readAll_(), seen = {}, yes = 0, no = 0, heads = 0, dups = 0;
   for (var i = 0; i < r.length; i++) {
+    var k = String(r[i].n || '').trim();
+    if (seen[k]) { dups++; continue; }
+    seen[k] = true;
     if (r[i].s === 'حاضر') { yes++; heads += r[i].c; } else { no++; }
   }
-  return { yes: yes, no: no, heads: heads, total: r.length };
+  return { yes: yes, no: no, heads: heads, total: r.length, dups: dups };
 }
