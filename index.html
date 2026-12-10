@@ -129,8 +129,9 @@ input[type=text]{
   border-radius:11px;outline:none;transition:border-color .2s, box-shadow .2s;
 }
 input[type=text]:focus{border-color:var(--apricot);box-shadow:0 0 0 3px rgba(223,153,90,.16)}
-input[type=text][readonly]{background:rgba(148,125,78,.055);color:var(--olive-d);cursor:default}
-input[type=text][readonly]:focus{border-color:rgba(148,125,78,.3);box-shadow:none}
+.named{text-align:center;margin:2px 0 4px}
+.named .nlab{display:block;font-size:12px;font-weight:400;color:var(--gold);letter-spacing:0;word-spacing:.1em;margin-bottom:5px}
+.named .nval{display:block;font-size:19px;font-weight:500;color:var(--olive-d);line-height:1.6}
 input::placeholder{color:#BCB08E;font-weight:300;font-size:14.5px}
 
 .choice{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
@@ -228,8 +229,13 @@ input::placeholder{color:#BCB08E;font-weight:300;font-size:14.5px}
     <div id="form">
       <h2>شرّفونا بالرد</h2>
 
-      <label for="nm">الاسم</label>
+      <label for="nm" id="nmlab">الاسم</label>
       <input type="text" id="nm" placeholder="اكتب اسمك هنا" autocomplete="name" maxlength="60">
+
+      <div class="named" id="named" hidden>
+        <span class="nlab">الدعوة باسم</span>
+        <strong class="nval" id="nval"></strong>
+      </div>
 
       <div class="choice">
         <div class="opt" data-v="1" role="button" tabindex="0">سأحضر 🤍</div>
@@ -282,7 +288,7 @@ input::placeholder{color:#BCB08E;font-weight:300;font-size:14.5px}
   /* قفل حقول الرد أثناء الإرسال: لا يصح أن يتغيّر الاختيار
      بعد ما غادرت البيانات الصفحة. */
   function lockFields(on){
-    $('nm').disabled = on;
+    if(!$('nm').hidden) $('nm').disabled = on;
     $('addg').disabled = on;
     Array.prototype.forEach.call($('glist').querySelectorAll('input, button'),
       function(el){ el.disabled = on; });
@@ -364,16 +370,21 @@ input::placeholder{color:#BCB08E;font-weight:300;font-size:14.5px}
   /* ── تعبئة الاسم من الرابط ── */
   /* solo=1: رابط باسم ضيفة واحدة بلا خانة مرافقين.
      بدونه لا يتغيّر شيء في الرابط العام. */
-  var solo = false;
+  var solo = false, invCode = '';
   try{
     var q = new URLSearchParams(location.search);
     var g = q.get('g');
     if(g) $('nm').value = g.slice(0,60);
     solo = q.get('solo') === '1';
-    /* دعوة مخصّصة باسمها: الاسم ثابت لا يُعدَّل. */
-    if(solo && g){
+    invCode = String(q.get('inv') || '').slice(0,48);
+
+    /* دعوة مخصّصة باسمها: الاسم يُعرض نصاً لا خانة كتابة. */
+    if(g){
       $('nm').readOnly = true;
-      $('nm').setAttribute('aria-readonly', 'true');
+      $('nm').hidden = true;
+      $('nmlab').hidden = true;
+      $('nval').textContent = $('nm').value;
+      $('named').hidden = false;
     }
   }catch(e){}
 
@@ -456,7 +467,8 @@ input::placeholder{color:#BCB08E;font-weight:300;font-size:14.5px}
   function getFallback(p){
     return fetch(API_URL + '?save=1&name=' + encodeURIComponent(p.name) +
       '&going=' + (p.going ? 1 : 0) + '&wth=' + encodeURIComponent(p.wth) +
-      '&sub=' + encodeURIComponent(p.sub || ''),
+      '&sub=' + encodeURIComponent(p.sub || '') +
+      '&inv=' + encodeURIComponent(p.inv || ''),
       { redirect:'follow' }).then(function(r){ return r.json(); });
   }
 
@@ -470,7 +482,8 @@ input::placeholder{color:#BCB08E;font-weight:300;font-size:14.5px}
 
     var list = (going && !solo) ? guests() : [];
     var p = { name:name, going:going, wth:list.join('، ') };
-    p.sub = token({ n:p.name, g:p.going, w:p.wth });
+    if(invCode) p.inv = invCode;
+    p.sub = token({ n:p.name, g:p.going, w:p.wth, i:invCode });
 
     sending = true;
     $('go').disabled = true; $('go').textContent = 'جاري الإرسال…'; $('err').textContent = '';

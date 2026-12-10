@@ -1,16 +1,19 @@
 /* ═══════════════════════════════════════════════════════════
    دعوة غلا ومحمد · حفظ الردود
-   يستقبل الردود من الصفحة ويحفظها بجدول Google، ويرسل لك إشعار
+   ورقتان: «ردود الدعوة» للرابط العام، و«الدعوات بالاسم»
+   لمن أرسلتِ لهم رابطاً خاصاً — صفّ ينتظر ردّهم ثم يتعبّأ.
    ═══════════════════════════════════════════════════════════ */
 
-// ⚠️ غيّري هذي الكلمة — هي مفتاح صفحة «من جاي»
+// ⚠️ غيّري هذي الكلمة — هي مفتاح صفحة «من جاي» وصفحة الروابط
 var ADMIN_KEY = 'CHANGE_ME';
 
 // إشعار بكل رد على إيميلك؟ خليها false لو ما تبغين
 var NOTIFY = true;
 
-var FILE_NAME  = 'ردود دعوة غلا ومحمد';
-var SHEET_NAME = 'ردود الدعوة';
+var FILE_NAME   = 'ردود دعوة غلا ومحمد';
+var SHEET_NAME  = 'ردود الدعوة';
+var INVITE_NAME = 'الدعوات بالاسم';
+var PENDING     = 'بانتظار الرد';
 
 /* ───── المداخل ───── */
 
@@ -24,18 +27,33 @@ function doGet(e) {
   var p = (e && e.parameter) || {};
 
   if (p.save) {
-    return json_(save_({ name: p.name, going: p.going === '1', wth: p.wth, sub: p.sub }));
+    return json_(save_({
+      name: p.name, going: p.going === '1', wth: p.wth, sub: p.sub, inv: p.inv
+    }));
+  }
+  if (p.invite) {
+    if (!keyOk_(p.key)) return json_(keyMsg_());
+    return json_(invite_(p.name));
   }
   if (p.list) {
-    /* حارس: ما دام المفتاح على قيمته الافتراضية أو قصيرًا، لا نكشف
-       أسماء الضيوف لأحد — حتى لو نُسي تغييره. */
-    if (ADMIN_KEY === 'CHANGE_ME' || String(ADMIN_KEY).length < 6) {
-      return json_({ ok: false, msg: 'غيّري ADMIN_KEY في السكربت أولًا (٦ أحرف فأكثر)' });
-    }
-    if (String(p.list) !== ADMIN_KEY) return json_({ ok: false, msg: 'مفتاح غير صحيح' });
-    return json_({ ok: true, rows: readAll_(), stats: stats_(), sheet: sheetUrl_() });
+    if (!keyOk_(p.list)) return json_(keyMsg_());
+    var all = readAll_();
+    return json_({ ok: true, rows: all.rows, invites: all.invites,
+                   stats: stats_(all), sheet: sheetUrl_() });
   }
   return json_({ ok: true, msg: 'يعمل' });
+}
+
+/* حارس المفتاح: يرفض الافتراضي والقصير حتى لو نُسي تغييره. */
+function keyOk_(k) {
+  if (ADMIN_KEY === 'CHANGE_ME' || String(ADMIN_KEY).length < 6) return false;
+  return String(k || '') === ADMIN_KEY;
+}
+function keyMsg_() {
+  if (ADMIN_KEY === 'CHANGE_ME' || String(ADMIN_KEY).length < 6) {
+    return { ok: false, msg: 'غيّري ADMIN_KEY في السكربت أولاً (٦ أحرف فأكثر)' };
+  }
+  return { ok: false, msg: 'مفتاح غير صحيح' };
 }
 
 function json_(o) {
@@ -43,25 +61,55 @@ function json_(o) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
-/* ───── الحفظ ───── */
-
-/* نص الضيوف يُحفظ حرفيًا: ما يبدأ بـ = + - @ تفسّره Sheets كصيغة. */
+/* نص الضيوف يُحفظ حرفياً: ما يبدأ بـ = + - @ تفسّره Sheets كصيغة. */
 function safe_(t) {
   t = String(t == null ? '' : t);
   return /^[=+\-@\t\r]/.test(t) ? "'" + t : t;
 }
 
+function clean_(t, max) {
+  return String(t == null ? '' : t).trim().replace(/\s+/g, ' ').slice(0, max);
+}
+
+/* ───── دعوة باسم ───── */
+
+/* صفّ بانتظار الرد ورمز دعوة خاص بهذا الشخص.
+   الرمز هو ما يربط الرد بصفّه، فلا تختلط الأسماء المتشابهة. */
+function invite_(rawName) {
+  var name = clean_(rawName, 80);
+  if (name.length < 2) return { ok: false, msg: 'الاسم ناقص' };
+
+  var inv = 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+
+  var lock = LockService.getScriptLock();
+  try { lock.waitLock(20000); } catch (err) { return { ok: false, msg: 'ازدحام، جرّب بعد ثانية' }; }
+  try {
+    invSheet_().appendRow([new Date(), safe_(name), PENDING, '', '', '', '', inv]);
+    SpreadsheetApp.flush();
+  } catch (err) {
+    return { ok: false, msg: 'ما انحفظ، جرّب مرة ثانية' };
+  } finally {
+    lock.releaseLock();
+  }
+  return { ok: true, inv: inv, name: name };
+}
+
+/* ───── الحفظ ───── */
+
 function save_(d) {
   d = d || {};
-  var name = String(d.name || '').trim().replace(/\s+/g, ' ').slice(0, 80);
+  var name = clean_(d.name, 80);
   if (name.length < 2) return { ok: false, msg: 'الاسم ناقص' };
 
   var sub = String(d.sub || '').trim().slice(0, 48);
   if (!/^[A-Za-z0-9_-]{6,48}$/.test(sub)) return { ok: false, msg: 'رمز الإرسال ناقص' };
 
-  /* نوع صريح: نص "false" أو أي قيمة غريبة لا تُعدّ حضورًا */
+  var inv = String(d.inv || '').trim().slice(0, 48);
+  if (inv && !/^[A-Za-z0-9_-]{6,48}$/.test(inv)) inv = '';
+
+  /* نوع صريح: نص "false" أو أي قيمة غريبة لا تُعدّ حضوراً */
   var going = (d.going === true || d.going === 1 || d.going === '1');
-  var wth   = going ? String(d.wth || '').trim().slice(0, 300) : '';
+  var wth   = going ? clean_(d.wth, 300) : '';
   var count = going ? 1 + countNames_(wth) : 0;
 
   var lock = LockService.getScriptLock();
@@ -69,21 +117,38 @@ function save_(d) {
 
   var saved = false;
   try {
-    var sh = sheet_();
+    var sh   = inv ? invSheet_() : sheet_();
+    var tok  = inv ? 6 : 5;              /* عمود رمز الإرسال */
     var vals = sh.getDataRange().getValues();
-    /* سجلّ ردود فقط: كل إرسال صفّ جديد، بلا حذف ولا استبدال ولا دمج.
-       الاستثناء الوحيد: نفس عملية الإرسال لو تكرّرت لسبب تقني
-       (انقطع النت قبل وصول التأكيد فأعادت الصفحة المحاولة)
-       نتعرّف عليها برمزها ولا نسجّلها مرتين. */
-    if (sub) {
-      for (var i = 1; i < vals.length; i++) {
-        if (String(vals[i][5] || '').trim() === sub) {
-          return { ok: true, repeat: true };
-        }
-      }
+
+    /* نفس عملية الإرسال لو تكرّرت لسبب تقني: لا تُسجَّل مرتين. */
+    for (var i = 1; i < vals.length; i++) {
+      if (String(vals[i][tok] || '').trim() === sub) return { ok: true, repeat: true };
     }
 
-    sh.appendRow([new Date(), safe_(name), going ? 'حاضر' : 'معتذر', safe_(wth), count, sub]);
+    var filled = false;
+    if (inv) {
+      /* الاسم الذي كتبته غلا هو المعتمد، فلا يغيّره أحد من الرابط. */
+      for (var j = 1; j < vals.length; j++) {
+        if (String(vals[j][7] || '').trim() === inv) {
+          if (String(vals[j][2] || '').trim() === PENDING) {
+            name = String(vals[j][1] || name);
+            sh.getRange(j + 1, 3, 1, 5).setValues([[
+              going ? 'حاضر' : 'معتذر', safe_(wth), count, new Date(), sub
+            ]]);
+            filled = true;
+          }
+          break;   /* ردّت على هذه الدعوة من قبل: رأي جديد = صفّ جديد */
+        }
+      }
+      if (!filled) {
+        sh.appendRow([new Date(), safe_(name), going ? 'حاضر' : 'معتذر',
+                      safe_(wth), count, new Date(), sub, inv]);
+      }
+    } else {
+      sh.appendRow([new Date(), safe_(name), going ? 'حاضر' : 'معتذر', safe_(wth), count, sub]);
+    }
+
     SpreadsheetApp.flush();   /* تثبيت الكتابة قبل تحرير القفل */
     saved = true;
   } catch (err) {
@@ -92,7 +157,7 @@ function save_(d) {
     lock.releaseLock();
   }
 
-  /* الإشعار بعد تحرير القفل: إرسال البريد يستغرق وقتًا،
+  /* الإشعار بعد تحرير القفل: إرسال البريد يستغرق وقتاً،
      ولا يصح أن يعطّل ردود بقية الضيوف. وفشله لا يمسّ الصف المحفوظ. */
   if (saved) notify_(name, going, wth, count);
   return { ok: true };
@@ -118,7 +183,8 @@ function notify_(name, going, wth, count) {
       body += 'العدد: ' + count + '\n';
       if (wth) body += 'ومعه: ' + wth + '\n';
     }
-    body += '\nعدد الردود الآن: ' + stats_().total + '\n' + sheetUrl_();
+    var s = stats_();
+    body += '\nالردود: ' + s.total + '  ·  بانتظار الرد: ' + s.pending + '\n' + sheetUrl_();
 
     MailApp.sendEmail(to, 'رد جديد على الدعوة — ' + name, body);
   } catch (err) {}
@@ -126,43 +192,57 @@ function notify_(name, going, wth, count) {
 
 /* ───── الجدول ───── */
 
-function sheet_() {
+function book_() {
   var props = PropertiesService.getScriptProperties();
   var id = props.getProperty('SS_ID');
-  var ss = null;
 
   /* جدول واحد للأبد: إذا كانت الهوية محفوظة وتعذّر فتحها فهذا خطأ
      مؤقت، لا سبب لإنشاء ملف جديد تتوزّع عليه الردود. */
-  if (id) {
-    ss = SpreadsheetApp.openById(id);   /* يرمي خطأً واضحًا عند الفشل */
-  } else {
-    ss = SpreadsheetApp.create(FILE_NAME);
-    props.setProperty('SS_ID', ss.getId());
-  }
+  if (id) return SpreadsheetApp.openById(id);
+  var ss = SpreadsheetApp.create(FILE_NAME);
+  props.setProperty('SS_ID', ss.getId());
+  return ss;
+}
 
-  var sh = ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);
-
-  if (sh.getLastRow() === 0) {
-    sh.appendRow(['الوقت', 'الاسم', 'الحالة', 'المرافقون', 'العدد', 'رمز الإرسال']);
-    sh.setFrozenRows(1);
-    sh.getRange('A1:F1').setFontWeight('bold').setBackground('#F6E7D0').setFontColor('#655723');
-    sh.setColumnWidth(1, 150); sh.setColumnWidth(2, 200); sh.setColumnWidth(4, 280);
-    try { sh.hideColumns(6); } catch (err) {}
-    try { sh.setRightToLeft(true); } catch (err) {}
-  }
+function head_(sh, cols, hide) {
+  if (sh.getLastRow() !== 0) return sh;
+  sh.appendRow(cols);
+  sh.setFrozenRows(1);
+  sh.getRange(1, 1, 1, cols.length)
+    .setFontWeight('bold').setBackground('#F6E7D0').setFontColor('#655723');
+  sh.setColumnWidth(1, 150); sh.setColumnWidth(2, 200); sh.setColumnWidth(4, 280);
+  try { sh.hideColumns(hide[0], hide[1]); } catch (err) {}
+  try { sh.setRightToLeft(true); } catch (err) {}
   return sh;
 }
 
-function sheetUrl_() {
-  try { return sheet_().getParent().getUrl(); } catch (err) { return ''; }
+function sheet_() {
+  var ss = book_();
+  var sh = ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);
+  return head_(sh, ['الوقت', 'الاسم', 'الحالة', 'المرافقون', 'العدد', 'رمز الإرسال'], [6, 1]);
 }
 
-function readAll_() {
-  var v = sheet_().getDataRange().getValues(), out = [], tz = Session.getScriptTimeZone();
+function invSheet_() {
+  var ss = book_();
+  var sh = ss.getSheetByName(INVITE_NAME) || ss.insertSheet(INVITE_NAME);
+  return head_(sh, ['وقت الدعوة', 'الاسم', 'الحالة', 'المرافقون', 'العدد',
+                    'وقت الرد', 'رمز الإرسال', 'رمز الدعوة'], [7, 2]);
+}
+
+function sheetUrl_() {
+  try { return book_().getUrl(); } catch (err) { return ''; }
+}
+
+function rows_(sh, timeCol) {
+  var v = sh.getDataRange().getValues(), out = [], tz = Session.getScriptTimeZone();
+  var fmt = function (d) {
+    return d ? Utilities.formatDate(new Date(d), tz, 'dd/MM · HH:mm') : '';
+  };
   for (var i = 1; i < v.length; i++) {
     if (!v[i][1]) continue;
     out.push({
-      t: v[i][0] ? Utilities.formatDate(new Date(v[i][0]), tz, 'dd/MM · HH:mm') : '',
+      t: fmt(v[i][timeCol]),
+      it: timeCol ? fmt(v[i][0]) : '',
       n: String(v[i][1]),
       s: String(v[i][2]),
       w: String(v[i][3] || ''),
@@ -172,13 +252,20 @@ function readAll_() {
   return out.reverse();
 }
 
-function stats_() {
+function readAll_() {
+  return { rows: rows_(sheet_(), 0), invites: rows_(invSheet_(), 5) };
+}
+
+function stats_(all) {
   /* عدّ الردود فقط — لا إجمالي حضور تلقائي.
      جمع المرافقين عبر الردود قد يحسب الشخص مرتين،
      فالمراجعة والاعتماد لغلا وحدها. */
-  var r = readAll_(), yes = 0, no = 0;
+  all = all || readAll_();
+  var r = all.rows.concat(all.invites), yes = 0, no = 0, wait = 0;
   for (var i = 0; i < r.length; i++) {
-    if (r[i].s === 'حاضر') yes++; else no++;
+    if (r[i].s === 'حاضر') yes++;
+    else if (r[i].s === PENDING) wait++;
+    else no++;
   }
-  return { yes: yes, no: no, total: r.length };
+  return { yes: yes, no: no, pending: wait, total: yes + no, invited: all.invites.length };
 }

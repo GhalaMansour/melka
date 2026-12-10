@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>روابط الضيوف · غلا ومحمد</title>
+<title>دعوة باسم · غلا ومحمد</title>
 <meta name="theme-color" content="#F6E7D0">
-<link rel="icon" href="logo.svg">
+<link rel="icon" href="logo.svg?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -19,50 +19,78 @@ body{
   background:var(--sugar);background-image:radial-gradient(120% 60% at 50% 0%, #FBF2E4 0%, var(--sugar) 60%, #EFDDC2 100%);
   background-attachment:fixed;-webkit-font-smoothing:antialiased;
 }
-.wrap{max-width:620px;margin:0 auto}
+.wrap{max-width:560px;margin:0 auto}
 h1{margin:0 0 4px;font-size:21px;font-weight:600;text-align:center}
 .sub{margin:0 0 22px;text-align:center;font-size:13px;font-weight:300;color:var(--gold);line-height:1.8}
-
-.panel{background:rgba(253,248,240,.75);border:1px solid rgba(148,125,78,.22);border-radius:16px;padding:20px 18px;box-shadow:0 10px 30px -18px rgba(101,87,35,.4);margin-bottom:16px}
+.panel{background:rgba(253,248,240,.78);border:1px solid rgba(148,125,78,.22);border-radius:16px;padding:20px 18px;box-shadow:0 10px 30px -18px rgba(101,87,35,.4);margin-bottom:16px}
 label{display:block;font-size:13px;font-weight:500;margin:0 0 7px}
 .tip{font-size:11.5px;font-weight:300;color:var(--gold);margin:0 0 9px;line-height:1.7}
-textarea{
-  width:100%;padding:13px 14px;font:400 14.5px 'IBM Plex Sans Arabic',sans-serif;color:var(--olive-d);
-  background:#fff;border:1px solid rgba(148,125,78,.3);border-radius:11px;outline:none;resize:vertical;
-  line-height:1.9;transition:border-color .2s,box-shadow .2s;
+input[type=text],textarea{
+  width:100%;padding:12px 14px;border:1px solid rgba(148,125,78,.3);border-radius:11px;
+  background:#fff;font-family:inherit;font-size:16px;font-weight:400;color:var(--olive-d);
+  outline:0;transition:border-color .2s,box-shadow .2s;resize:vertical;line-height:1.9;
 }
-textarea:focus{border-color:var(--apricot);box-shadow:0 0 0 3px rgba(223,153,90,.16)}
-textarea::placeholder{color:#BCB08E;font-weight:300}
-.chk{display:flex;align-items:center;gap:9px;margin:18px 0 4px;font-size:14px;font-weight:400;color:var(--olive-d);cursor:pointer}
+input:focus,textarea:focus{border-color:var(--apricot);box-shadow:0 0 0 3px rgba(223,153,90,.16)}
+input::placeholder,textarea::placeholder{color:#BCB08E;font-weight:300}
+.row2{display:flex;gap:10px}
+.row2>div{flex:1;min-width:0}
+.chk{display:flex;align-items:center;gap:9px;margin:16px 0 2px;font-size:14px;font-weight:400;cursor:pointer}
 .chk input{width:17px;height:17px;accent-color:#DF995A;cursor:pointer;flex:none}
-.btn{width:100%;margin-top:14px;padding:14px;border:0;border-radius:12px;cursor:pointer;font:600 15px 'IBM Plex Sans Arabic',sans-serif;color:#fff;background:linear-gradient(135deg,#6E6029,var(--olive-d));box-shadow:0 10px 24px -12px rgba(101,87,35,.9);transition:transform .15s var(--ease)}
-.btn:active{transform:scale(.985)}
-
-.count{text-align:center;font-size:13px;font-weight:500;color:var(--gold);margin:4px 0 14px}
-.count b{color:var(--apricot);font-weight:600}
-
-.row{display:flex;align-items:center;gap:9px;background:rgba(253,248,240,.82);border:1px solid rgba(148,125,78,.18);border-radius:12px;padding:11px 13px;margin-bottom:8px}
-.nm{flex:1;font-size:14.5px;font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mini{flex:none;padding:8px 13px;border-radius:9px;border:1px solid rgba(148,125,78,.3);background:#fff;color:var(--olive-d);font:500 12.5px 'IBM Plex Sans Arabic',sans-serif;cursor:pointer;text-decoration:none;transition:all .2s var(--ease)}
-.mini:active{transform:scale(.95)}
-.mini.wa{background:var(--apricot);border-color:var(--apricot);color:#fff}
+.btn{
+  width:100%;margin-top:18px;padding:15px;border:0;border-radius:12px;cursor:pointer;
+  background:var(--olive-d);color:#FDF8F0;font-family:inherit;font-size:16px;font-weight:500;
+  transition:transform .15s var(--ease),opacity .2s;
+}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:scale(.99)}
+.btn[disabled]{opacity:.55;cursor:default;transform:none}
+.err{font-size:13px;color:#A8482F;margin-top:10px;min-height:17px;text-align:center}
+.card{background:#fff;border:1px solid rgba(148,125,78,.25);border-radius:14px;padding:16px;margin-bottom:12px}
+.card .who{font-size:17px;font-weight:500;text-align:center;margin:0 0 3px}
+.card .st{font-size:11.5px;font-weight:300;color:var(--gold);text-align:center;margin:0 0 14px}
+.box{background:#FBF4E9;border:1px solid rgba(148,125,78,.18);border-radius:10px;padding:11px 12px;font-size:12.5px;font-weight:300;line-height:1.95;white-space:pre-wrap;word-break:break-word;margin-bottom:10px;max-height:210px;overflow:auto}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.mini{flex:1;min-width:92px;padding:11px 10px;border:1px solid rgba(148,125,78,.35);border-radius:10px;background:#fff;cursor:pointer;font-family:inherit;font-size:13px;font-weight:500;color:var(--olive-d);text-align:center;text-decoration:none;transition:background .18s}
+.mini:hover{background:#FBF4E9}
 .mini.ok{background:var(--olive);border-color:var(--olive);color:#fff}
-.msg{text-align:center;font-size:13.5px;font-weight:300;color:var(--gold);padding:22px 0;line-height:1.9}
+.mini.wa{background:var(--apricot);border-color:var(--apricot);color:#fff}
+.msg{text-align:center;font-size:13px;font-weight:300;color:var(--gold);padding:14px}
 .hide{display:none}
 </style>
 </head>
 <body>
+
 <div class="wrap">
-  <h1>روابط الضيوف</h1>
-  <p class="sub">كل ضيف يوصله رابط باسمه — اسمه يكون مكتوب له مسبقًا</p>
+  <h1>دعوة باسم</h1>
+  <p class="sub">اكتبي اسم الضيفة — يطلع لك رابطها ورسالتها،<br>وينضاف لها صفّ بانتظار الرد</p>
 
-  <div class="panel">
-    <label for="names">أسماء الضيوف</label>
-    <p class="tip">اسم في كل سطر. وإذا حطيتي الجوال بعد فاصلة، الزر يفتح محادثته مباشرة.<br>مثال: <code>أم خالد، 0501234567</code></p>
-    <textarea id="names" rows="7" placeholder="أم خالد، 0501234567&#10;سارة الفقيه&#10;هيا المنصور، 0559876543"></textarea>
+  <div class="panel" id="keybox">
+    <label for="key">مفتاحك</label>
+    <p class="tip">نفس المفتاح الذي في السكربت. يُحفظ في هذا الجهاز ولن يُطلب مرة ثانية.</p>
+    <input type="text" id="key" autocomplete="off" spellcheck="false" placeholder="مفتاحك">
+    <button class="btn" id="savekey">حفظ</button>
+  </div>
 
-    <label for="tpl" style="margin-top:18px">نص الرسالة</label>
-    <p class="tip">اكتبي <code>{الاسم}</code> مكان اسم الضيف، و<code>{الرابط}</code> مكان الرابط.</p>
+  <div class="panel hide" id="main">
+    <label for="nm">اسم الضيفة</label>
+    <input type="text" id="nm" maxlength="60" autocomplete="off" placeholder="نورة المنصور">
+
+    <div style="margin-top:16px">
+      <label for="tel">جوالها <span style="font-weight:300;color:var(--gold)">(اختياري)</span></label>
+      <p class="tip">لو كتبتيه، زر واتساب يفتح محادثتها مباشرة.</p>
+      <input type="text" id="tel" inputmode="tel" autocomplete="off" placeholder="0501234567">
+    </div>
+
+    <label class="chk"><input type="checkbox" id="allow"> أسمح لها بإضافة مرافقين</label>
+    <p class="tip">بدون هذا، ترد عن نفسها فقط.</p>
+
+    <button class="btn" id="go">جهّز الدعوة</button>
+    <div class="err" id="err"></div>
+  </div>
+
+  <div class="panel hide" id="tplbox">
+    <label for="tpl">نص الرسالة</label>
+    <p class="tip">اكتبي <code>{الاسم}</code> مكان اسمها، و<code>{الرابط}</code> مكان الرابط.</p>
     <textarea id="tpl" rows="9">{الاسم} 🤍
 
 بكل الود اتشرف بدعوتك لحضور حفل عقد قران ابنتي غلا
@@ -71,21 +99,17 @@ textarea::placeholder{color:#BCB08E;font-weight:300}
 
 ونسعد بتأكيد حضورك من الرابط🤍
 {الرابط}</textarea>
-
-    <label class="chk"><input type="checkbox" id="allow"> أسمح لهم بإضافة مرافقين</label>
-    <p class="tip">بدون هذا، كل رابط يرد عن صاحبه فقط — واسمه ثابت لا يُعدَّل.</p>
-
-    <button class="btn" id="go">جهّز الروابط</button>
   </div>
 
-  <div class="count hide" id="cnt"></div>
   <div id="out"></div>
 </div>
 
+<script src="config.js"></script>
 <script>
 (function(){
   var $ = function(id){ return document.getElementById(id); };
   var BASE = location.href.replace(/links\.html.*$/, '');
+  var KEY = '';
 
   function esc(s){ var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
 
@@ -93,61 +117,103 @@ textarea::placeholder{color:#BCB08E;font-weight:300}
     var p = String(raw || '').replace(/[^\d]/g, '');
     if(!p) return '';
     if(p.indexOf('966') === 0) return p;
-    if(p.indexOf('05') === 0)  return '966' + p.slice(1);
-    if(p.indexOf('5')  === 0 && p.length === 9) return '966' + p;
+    if(p.indexOf('05')  === 0) return '966' + p.slice(1);
+    if(p.indexOf('5')   === 0 && p.length === 9) return '966' + p;
     return p;
   }
 
-  $('go').onclick = function(){
-    var tpl = $('tpl').value;
-    var lines = $('names').value.split('\n')
-      .map(function(l){ return l.trim(); })
-      .filter(function(l){ return l.length > 1; });
-
-    if(!lines.length){
-      $('out').innerHTML = '<div class="msg">اكتبي أسماء الضيوف فوق 🤍</div>';
-      $('cnt').classList.add('hide');
-      return;
-    }
-
-    var html = lines.map(function(line, i){
-      var parts = line.split(/[،,]/);
-      var name  = parts[0].trim();
-      var tel   = parts.length > 1 ? phone(parts[1]) : '';
-      var link  = BASE + '?g=' + encodeURIComponent(name)
-                       + ($('allow').checked ? '' : '&solo=1');
-      var text  = tpl.replace(/\{الاسم\}/g, name).replace(/\{الرابط\}/g, link);
-      var wa    = 'https://wa.me/' + tel + '?text=' + encodeURIComponent(text);
-
-      return '<div class="row">' +
-          '<span class="nm">' + esc(name) + '</span>' +
-          '<button class="mini" data-link="' + esc(link) + '" data-i="' + i + '">نسخ</button>' +
-          '<a class="mini wa" href="' + esc(wa) + '" target="_blank" rel="noopener">واتساب</a>' +
-        '</div>';
-    }).join('');
-
-    $('out').innerHTML = html;
-    $('cnt').innerHTML = 'جاهز: <b>' + lines.length + '</b> ضيف';
-    $('cnt').classList.remove('hide');
-  };
-
-  $('out').addEventListener('click', function(e){
-    var b = e.target.closest('button[data-link]');
-    if(!b) return;
-    var txt = b.dataset.link;
+  function copy(btn, txt){
     var done = function(){
-      var old = b.textContent;
-      b.textContent = 'تم ✓'; b.classList.add('ok');
-      setTimeout(function(){ b.textContent = old; b.classList.remove('ok'); }, 1400);
+      var old = btn.textContent;
+      btn.textContent = 'تم ✓'; btn.classList.add('ok');
+      setTimeout(function(){ btn.textContent = old; btn.classList.remove('ok'); }, 1400);
     };
     if(navigator.clipboard && navigator.clipboard.writeText){
       navigator.clipboard.writeText(txt).then(done, function(){});
     }else{
       var ta = document.createElement('textarea');
       ta.value = txt; document.body.appendChild(ta); ta.select();
-      try{ document.execCommand('copy'); done(); }catch(err){}
+      try{ document.execCommand('copy'); done(); }catch(e){}
       ta.remove();
     }
+  }
+
+  function unlock(k){
+    KEY = k;
+    $('keybox').classList.add('hide');
+    $('main').classList.remove('hide');
+    $('tplbox').classList.remove('hide');
+    $('nm').focus();
+  }
+
+  try{ var saved = localStorage.getItem('melka_key'); if(saved) unlock(saved); }catch(e){}
+
+  $('savekey').onclick = function(){
+    var k = $('key').value.trim();
+    if(k.length < 6){ $('key').focus(); return; }
+    try{ localStorage.setItem('melka_key', k); }catch(e){}
+    unlock(k);
+  };
+  $('key').addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ e.preventDefault(); $('savekey').click(); }
+  });
+
+  $('go').onclick = function(){
+    var name = $('nm').value.trim().replace(/\s+/g,' ');
+    $('err').textContent = '';
+
+    if(name.length < 2){ $('err').textContent = 'اكتبي اسم الضيفة'; $('nm').focus(); return; }
+    if(typeof API_URL !== 'string' || API_URL.indexOf('https://') !== 0){
+      $('err').textContent = 'لم يُربط رابط Apps Script بعد في config.js'; return;
+    }
+
+    $('go').disabled = true; $('go').textContent = 'جاري التجهيز…';
+
+    fetch(API_URL + '?invite=1&name=' + encodeURIComponent(name)
+                  + '&key='  + encodeURIComponent(KEY), { redirect:'follow' })
+      .then(function(r){ return r.json(); })
+      .then(function(res){
+        if(!res || !res.ok) throw new Error((res && res.msg) || 'تعذّر التجهيز');
+
+        var tel  = phone($('tel').value);
+        var link = BASE + '?g=' + encodeURIComponent(res.name)
+                        + '&inv=' + encodeURIComponent(res.inv)
+                        + ($('allow').checked ? '' : '&solo=1');
+        var text = $('tpl').value
+                     .replace(/\{الاسم\}/g, res.name)
+                     .replace(/\{الرابط\}/g, link);
+        var wa = 'https://wa.me/' + tel + '?text=' + encodeURIComponent(text);
+
+        var card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML =
+          '<p class="who">' + esc(res.name) + '</p>' +
+          '<p class="st">انضاف لها صفّ بانتظار الرد</p>' +
+          '<div class="box">' + esc(text) + '</div>' +
+          '<div class="acts">' +
+            '<button class="mini" data-c="m">نسخ الرسالة</button>' +
+            '<button class="mini" data-c="l">نسخ الرابط</button>' +
+            '<a class="mini wa" href="' + esc(wa) + '" target="_blank" rel="noopener">واتساب</a>' +
+          '</div>';
+        card.querySelector('[data-c=m]').onclick = function(){ copy(this, text); };
+        card.querySelector('[data-c=l]').onclick = function(){ copy(this, link); };
+
+        $('out').insertBefore(card, $('out').firstChild);
+        $('nm').value = ''; $('tel').value = ''; $('nm').focus();
+      })
+      .catch(function(e){
+        $('err').textContent = (e && e.message) || 'ما وصل الطلب، تأكدي من الإنترنت';
+        if(/مفتاح/.test($('err').textContent)){
+          try{ localStorage.removeItem('melka_key'); }catch(err){}
+          $('keybox').classList.remove('hide');
+          $('main').classList.add('hide');
+        }
+      })
+      .then(function(){ $('go').disabled = false; $('go').textContent = 'جهّز الدعوة'; });
+  };
+
+  $('nm').addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ e.preventDefault(); $('go').click(); }
   });
 })();
 </script>

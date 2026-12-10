@@ -34,11 +34,21 @@ input::placeholder{color:#BCB08E;font-weight:300}
 .btn:active{transform:scale(.985)}
 .btn:disabled{opacity:.55}
 
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
-.st{background:rgba(253,248,240,.8);border:1px solid rgba(148,125,78,.2);border-radius:14px;padding:16px 8px;text-align:center}
-.st b{display:block;font-size:27px;font-weight:600;line-height:1.2}
-.st span{font-size:11.5px;font-weight:300;color:var(--gold)}
-.st.y b{color:var(--apricot)} .st.n b{color:var(--olive)} .st.h b{color:var(--olive-d)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.st{background:rgba(253,248,240,.8);border:1px solid rgba(148,125,78,.2);border-radius:14px;padding:14px 4px;text-align:center}
+.st b{display:block;font-size:24px;font-weight:600;line-height:1.2}
+.st span{font-size:10.5px;font-weight:300;color:var(--gold);line-height:1.5;display:block}
+.st.y b{color:var(--apricot)} .st.n b{color:var(--olive)} .st.w b{color:#B9A574} .st.h b{color:var(--olive-d)}
+
+.chips{display:flex;gap:7px;margin-bottom:12px;flex-wrap:wrap}
+.chip{padding:7px 13px;border:1px solid rgba(148,125,78,.28);border-radius:999px;background:rgba(253,248,240,.7);cursor:pointer;font:400 12.5px 'IBM Plex Sans Arabic',sans-serif;color:var(--olive-d)}
+.chip.on{background:var(--olive-d);border-color:var(--olive-d);color:#FDF8F0}
+.sec{display:flex;align-items:center;gap:9px;margin:18px 0 9px;font-size:12px;font-weight:500;color:var(--gold)}
+.sec::after{content:'';flex:1;height:1px;background:rgba(148,125,78,.22)}
+.sec:first-child{margin-top:2px}
+.dot.w{background:#E3DAC2;box-shadow:0 0 0 3px rgba(227,218,194,.3)}
+.row.wait .nm{color:#8A7F5C}
+.tm.wait{color:#B9A574}
 
 .tools{display:flex;gap:9px;margin-bottom:12px}
 .tools input{flex:1}
@@ -77,14 +87,22 @@ input::placeholder{color:#BCB08E;font-weight:300}
   <!-- القائمة -->
   <div id="view" class="hide">
     <div class="stats">
-      <div class="st y"><b id="sy">0</b><span>ردود بالحضور</span></div>
-      <div class="st n"><b id="sn">0</b><span>ردود بالاعتذار</span></div>
-      <div class="st h"><b id="sh">0</b><span>إجمالي الردود</span></div>
+      <div class="st y"><b id="sy">0</b><span>حضور</span></div>
+      <div class="st n"><b id="sn">0</b><span>اعتذار</span></div>
+      <div class="st w"><b id="sw">0</b><span>بانتظار الرد</span></div>
+      <div class="st h"><b id="sh">0</b><span>كل الردود</span></div>
     </div>
 
     <div class="tools">
       <input type="text" id="q" placeholder="ابحثي عن اسم…">
       <button class="ic" id="ref" title="تحديث">⟳</button>
+    </div>
+
+    <div class="chips">
+      <button class="chip on" data-f="all">الكل</button>
+      <button class="chip" data-f="wait">بانتظار الرد</button>
+      <button class="chip" data-f="yes">حاضرون</button>
+      <button class="chip" data-f="no">معتذرون</button>
     </div>
 
     <div id="rows"></div>
@@ -96,7 +114,7 @@ input::placeholder{color:#BCB08E;font-weight:300}
 <script>
 (function(){
   var $ = function(id){ return document.getElementById(id); };
-  var all = [];
+  var invites = [], open_ = [], filt = 'all';
 
   var saved = null;
   try{ saved = localStorage.getItem('melka_key'); }catch(e){}
@@ -112,9 +130,12 @@ input::placeholder{color:#BCB08E;font-weight:300}
       .then(function(res){
         if(!res || !res.ok) throw new Error((res && res.msg) || 'تعذّر الفتح');
         try{ localStorage.setItem('melka_key', key); }catch(e){}
-        all = res.rows || [];
+        /* الورقتان: الدعوات بالاسم، وردود الرابط العام */
+        invites = res.invites || [];
+        open_   = res.rows    || [];
         $('sy').textContent = res.stats.yes;
         $('sn').textContent = res.stats.no;
+        $('sw').textContent = res.stats.pending;
         $('sh').textContent = res.stats.total;
         if(res.sheet) $('sheet').href = res.sheet; else $('sheet').style.display='none';
         $('gate').classList.add('hide');
@@ -130,25 +151,52 @@ input::placeholder{color:#BCB08E;font-weight:300}
 
   function esc(s){ var d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
 
-  function draw(){
+  function keep(r){
     var term = $('q').value.trim();
-    var list = term ? all.filter(function(r){ return r.n.indexOf(term) > -1 || (r.w || '').indexOf(term) > -1; }) : all;
-    if(!list.length){
-      $('rows').innerHTML = '<div class="msg">' + (all.length ? 'ما فيه اسم بهذا البحث' : 'ما وصل أي رد بعد 🤍') + '</div>';
+    if(term && r.n.indexOf(term) === -1 && (r.w || '').indexOf(term) === -1) return false;
+    if(filt === 'wait') return r.s === 'بانتظار الرد';
+    if(filt === 'yes')  return r.s === 'حاضر';
+    if(filt === 'no')   return r.s === 'معتذر';
+    return true;
+  }
+
+  function card(r){
+    var wait = r.s === 'بانتظار الرد';
+    var yes  = r.s === 'حاضر';
+    var when = wait ? 'دُعيت ' + (r.it || '') : r.t;
+    return '<div class="row' + (yes ? '' : (wait ? ' wait' : ' no')) + '">' +
+      '<i class="dot ' + (yes ? 'y' : (wait ? 'w' : 'n')) + '"></i>' +
+      '<div class="who"><span class="nm">' + esc(r.n) + '</span>' +
+      (yes && r.w ? '<span class="wl">ومعه: ' + esc(r.w) + '</span>' : '') +
+      '</div>' +
+      (yes && r.c > 1 ? '<span class="cnt">' + r.c + '</span>' : '') +
+      '<span class="tm' + (wait ? ' wait' : '') + '">' + esc(when) + '</span>' +
+    '</div>';
+  }
+
+  function draw(){
+    var a = invites.filter(keep), b = open_.filter(keep);
+    if(!a.length && !b.length){
+      var empty = (invites.length + open_.length)
+        ? 'ما فيه أحد بهذا البحث' : 'ما وصل أي رد بعد 🤍';
+      $('rows').innerHTML = '<div class="msg">' + empty + '</div>';
       return;
     }
-    $('rows').innerHTML = list.map(function(r){
-      var yes = r.s === 'حاضر';
-      return '<div class="row' + (yes ? '' : ' no') + '">' +
-        '<i class="dot ' + (yes ? 'y' : 'n') + '"></i>' +
-        '<div class="who"><span class="nm">' + esc(r.n) + '</span>' +
-        (yes && r.w ? '<span class="wl">ومعه: ' + esc(r.w) + '</span>' : '') +
-        '</div>' +
-        (yes && r.c > 1 ? '<span class="cnt">' + r.c + '</span>' : '') +
-        '<span class="tm">' + esc(r.t) + '</span>' +
-      '</div>';
-    }).join('');
+    var html = '';
+    if(a.length) html += '<div class="sec">الدعوات بالاسم · ' + a.length + '</div>' + a.map(card).join('');
+    if(b.length) html += '<div class="sec">ردود الرابط العام · ' + b.length + '</div>' + b.map(card).join('');
+    $('rows').innerHTML = html;
   }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.chip'), function(c){
+    c.onclick = function(){
+      filt = c.dataset.f;
+      Array.prototype.forEach.call(document.querySelectorAll('.chip'), function(x){
+        x.classList.toggle('on', x === c);
+      });
+      draw();
+    };
+  });
 
   $('open').onclick = function(){
     var k = $('key').value.trim();
