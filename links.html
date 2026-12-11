@@ -91,7 +91,8 @@ input::placeholder,textarea::placeholder{color:#BCB08E;font-weight:300}
 .send.again{background:rgba(253,248,240,.9);border:1px solid rgba(223,153,90,.5);color:#A5713C}
 .more{width:30px;height:30px;border:0;border-radius:50%;background:none;cursor:pointer;color:var(--gold);font-size:16px;line-height:1;flex:none}
 .more:hover{background:rgba(148,125,78,.1)}
-.copies{display:flex;gap:7px;padding:0 13px 11px;margin-top:-6px;margin-bottom:8px}
+.row.open{margin-bottom:0;border-bottom-color:transparent;border-bottom-left-radius:0;border-bottom-right-radius:0}
+.copies{display:flex;gap:7px;background:rgba(253,248,240,.82);border:1px solid rgba(148,125,78,.18);border-top:0;border-radius:0 0 12px 12px;padding:2px 13px 11px;margin-bottom:8px}
 .mini{flex:1;padding:9px;border:1px solid rgba(148,125,78,.3);border-radius:10px;background:#fff;cursor:pointer;font:500 12px 'IBM Plex Sans Arabic',sans-serif;color:var(--olive-d)}
 .mini:hover{background:#FBF4E9}
 .mini.ok{background:var(--olive);border-color:var(--olive);color:#fff}
@@ -316,8 +317,9 @@ input::placeholder,textarea::placeholder{color:#BCB08E;font-weight:300}
         '<button class="more" data-m="' + i + '" aria-label="خيارات">⋯</button></div>';
     }
 
+    var op = !!(wait && code && shown[i]);
     var html = '<div class="row' + (yes ? '' : (wait ? ' wait' : ' no')) +
-        (r.n === fresh ? ' fresh' : '') + '">' +
+        (r.n === fresh ? ' fresh' : '') + (op ? ' open' : '') + '">' +
       '<i class="dot ' + (yes ? 'y' : (wait ? 'w' : 'n')) + '"></i>' +
       '<div class="who"><span class="nm">' + esc(r.n) + '</span>' +
         '<span class="wl">' + line + '</span></div>' +
@@ -325,7 +327,7 @@ input::placeholder,textarea::placeholder{color:#BCB08E;font-weight:300}
       (isAll && r.g === 'أهل العريس' ? '<span class="side">عريس</span>' : '') +
       act + '</div>';
 
-    if(wait && code && shown[i]){
+    if(op){
       html += '<div class="copies">' +
         '<button class="mini" data-cm="' + i + '">نسخ الرسالة</button>' +
         '<button class="mini" data-cl="' + i + '">نسخ الرابط</button></div>';
