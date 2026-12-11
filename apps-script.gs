@@ -205,11 +205,14 @@ function save_(d) {
       if (String(vals[i][tok] || '').trim() === sub) return { ok: true, repeat: true };
     }
 
-    var filled = false;
+    var filled = false, hasRow = false, keepName = '', keepSide = '';
     if (inv) {
       /* الاسم الذي كتبته غلا هو المعتمد، فلا يغيّره أحد من الرابط. */
       for (var j = 1; j < vals.length; j++) {
         if (String(vals[j][7] || '').trim() === inv) {
+          hasRow   = true;
+          keepName = String(vals[j][1] || '').trim();
+          keepSide = String(vals[j][8] || '').trim();
           if (String(vals[j][2] || '').trim() === PENDING) {
             name = String(vals[j][1] || name);
             sh.getRange(j + 1, 3, 1, 5).setValues([[
@@ -226,8 +229,13 @@ function save_(d) {
         }
       }
       if (!filled) {
+        /* رأي ثانٍ = صفّ جديد بطلب غلا، لكن باسم الضيفة وجهتها
+           كما كتبتهما غلا في دعوتها، لا كما جاءا في الطلب.
+           وصفّ الدعوة إن كان محذوفاً فلا جهة تُعرف: أهل العروس. */
+        if (hasRow && keepName) name = keepName;
         sh.appendRow([new Date(), safe_(name), going ? 'حاضر' : 'معتذر',
-                      safe_(wth), count, new Date(), sub, inv, BRIDE]);
+                      safe_(wth), count, new Date(), sub, inv,
+                      (hasRow && keepSide) || BRIDE, '']);
       }
     } else {
       sh.appendRow([new Date(), safe_(name), going ? 'حاضر' : 'معتذر', safe_(wth), count, sub]);
