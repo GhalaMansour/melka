@@ -80,12 +80,6 @@ input::placeholder,textarea::placeholder{color:#BCB08E;font-weight:300}
     <label for="nm">اسم الضيفة</label>
     <input type="text" id="nm" maxlength="60" autocomplete="off" placeholder="نورة المنصور">
 
-    <div style="margin-top:16px">
-      <label for="tel">جوالها <span style="font-weight:300;color:var(--gold)">(اختياري)</span></label>
-      <p class="tip">لو كتبتيه، زر واتساب يفتح محادثتها مباشرة.</p>
-      <input type="text" id="tel" inputmode="tel" autocomplete="off" placeholder="0501234567">
-    </div>
-
     <label class="chk"><input type="checkbox" id="allow"> أسمح لها بإضافة مرافقين</label>
     <p class="tip">بدون هذا، ترد عن نفسها فقط.</p>
 
@@ -119,15 +113,6 @@ input::placeholder,textarea::placeholder{color:#BCB08E;font-weight:300}
   var KEY = '';
 
   function esc(s){ var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
-
-  function phone(raw){
-    var p = String(raw || '').replace(/[^\d]/g, '');
-    if(!p) return '';
-    if(p.indexOf('966') === 0) return p;
-    if(p.indexOf('05')  === 0) return '966' + p.slice(1);
-    if(p.indexOf('5')   === 0 && p.length === 9) return '966' + p;
-    return p;
-  }
 
   /* الطريقة القديمة: تعمل حيث تُرفض الحافظة الحديثة.
      setSelectionRange ضرورية ليعمل التحديد في iOS. */
@@ -192,7 +177,18 @@ input::placeholder,textarea::placeholder{color:#BCB08E;font-weight:300}
     $('nm').focus();
   }
 
-  try{ var saved = localStorage.getItem('melka_key'); if(saved) unlock(saved); }catch(e){}
+  /* مفتاح في الرابط: يُحفظ ولا يُطلب أبداً — ثم يُنظَّف
+     من شريط العنوان كي لا يُنسخ مع رابط الصفحة. */
+  var fromUrl = '';
+  try{ fromUrl = new URLSearchParams(location.search).get('k') || ''; }catch(e){}
+  if(fromUrl){
+    try{ localStorage.setItem('melka_key', fromUrl); }catch(e){}
+    try{ history.replaceState(null, '', location.pathname); }catch(e){}
+  }
+  try{
+    var saved = fromUrl || localStorage.getItem('melka_key');
+    if(saved) unlock(saved);
+  }catch(e){}
 
   $('savekey').onclick = function(){
     var k = $('key').value.trim();
@@ -222,14 +218,14 @@ input::placeholder,textarea::placeholder{color:#BCB08E;font-weight:300}
       .then(function(res){
         if(!res || !res.ok) throw new Error((res && res.msg) || 'تعذّر التجهيز');
 
-        var tel  = phone($('tel').value);
         /* الرمز وحده: اسمها لا يظهر في الرابط، وإذن
            المرافقين محمول في أوّل حرف منه. */
         var link = BASE + '?i=' + encodeURIComponent(res.inv);
         var text = $('tpl').value
                      .replace(/\{الاسم\}/g, res.name)
                      .replace(/\{الرابط\}/g, link);
-        var wa = 'https://wa.me/' + tel + '?text=' + encodeURIComponent(text);
+        /* واتساب يفتح ومعه النص، وهي تختار المحادثة. */
+        var wa = 'https://wa.me/?text=' + encodeURIComponent(text);
 
         var card = document.createElement('div');
         card.className = 'card';
@@ -246,7 +242,7 @@ input::placeholder,textarea::placeholder{color:#BCB08E;font-weight:300}
         card.querySelector('[data-c=l]').onclick = function(){ copy(this, link); };
 
         $('out').insertBefore(card, $('out').firstChild);
-        $('nm').value = ''; $('tel').value = '';
+        $('nm').value = '';
         /* النتيجة تحت الزر مباشرة، ومع ذلك نمرّر إليها
            كي لا تُضغط مرة ثانية ظنّاً أن شيئاً لم يحدث. */
         try{ card.scrollIntoView({ behavior:'smooth', block:'center' }); }catch(e){}
