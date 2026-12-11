@@ -52,7 +52,7 @@ function doGet(e) {
   if (p.sent) {
     var sw = (p.side === 'g') ? GROOM : side_(p.key);
     if (!sw) return json_(keyMsg_());
-    return json_(stamp_(p.sent));
+    return json_(stamp_(p.sent, sw));
   }
   /* قائمة أم العريس: معازيمها وحدها، بلا مفتاح */
   if (p.glist) {
@@ -147,7 +147,7 @@ function invite_(rawName, allow, who) {
 
 /* علامة الإرسال في الجدول لا في الجهاز: «تذكير» تبقى «تذكير»
    ولو فُتحت الصفحة من جوال آخر. تُكتب كل مرة، فتحمل آخر إرسال. */
-function stamp_(code) {
+function stamp_(code, who) {
   code = String(code || '').trim().slice(0, 48);
   if (!/^[A-Za-z0-9_-]{6,48}$/.test(code)) return { ok: false, msg: 'رمز غير صالح' };
 
@@ -157,6 +157,9 @@ function stamp_(code) {
     var sh = invSheet_(), v = sh.getDataRange().getValues();
     for (var i = 1; i < v.length; i++) {
       if (String(v[i][7] || '').trim() === code) {
+        /* أم العريس تسجّل لمعازيمها وحدهم، فلا تمسّ قائمة غلا */
+        var g = String(v[i][8] || '').trim() || BRIDE;
+        if (who === GROOM && g !== GROOM) return { ok: false, msg: 'ما لقينا الدعوة' };
         sh.getRange(i + 1, 10).setValue(new Date()).setNumberFormat(TIME_FMT);
         SpreadsheetApp.flush();
         return { ok: true };
