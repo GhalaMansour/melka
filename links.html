@@ -54,6 +54,8 @@ input::placeholder,textarea::placeholder{color:#BCB08E;font-weight:300}
 .mini:hover{background:#FBF4E9}
 .mini.ok{background:var(--olive);border-color:var(--olive);color:#fff}
 .mini.wa{background:var(--apricot);border-color:var(--apricot);color:#fff}
+.mini.warn{background:#F3E3C8;border-color:#D9BE8A;color:#7A6433;font-size:12px}
+.box::selection,.box *::selection{background:rgba(223,153,90,.35)}
 .msg{text-align:center;font-size:13px;font-weight:300;color:var(--gold);padding:14px}
 .hide{display:none}
 </style>
@@ -122,19 +124,58 @@ input::placeholder,textarea::placeholder{color:#BCB08E;font-weight:300}
     return p;
   }
 
+  /* الطريقة القديمة: تعمل حيث تُرفض الحافظة الحديثة.
+     setSelectionRange ضرورية ليعمل التحديد في iOS. */
+  function oldCopy(txt){
+    var ta = document.createElement('textarea');
+    ta.value = txt;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0';
+    document.body.appendChild(ta);
+    var ok = false;
+    try{
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, txt.length);
+      ok = document.execCommand('copy');
+    }catch(e){}
+    ta.remove();
+    return ok;
+  }
+
+  /* آخر ملجأ: نظلّل النص أمامها لتنسخه بيدها،
+     بدل أن يصمت الزر ولا تعرف أنه فشل. */
+  function selectBox(btn){
+    var box = btn.parentNode.parentNode.querySelector('.box');
+    if(!box) return;
+    try{
+      var r = document.createRange(); r.selectNodeContents(box);
+      var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      box.scrollIntoView({ block:'nearest' });
+    }catch(e){}
+  }
+
   function copy(btn, txt){
-    var done = function(){
-      var old = btn.textContent;
-      btn.textContent = 'تم ✓'; btn.classList.add('ok');
-      setTimeout(function(){ btn.textContent = old; btn.classList.remove('ok'); }, 1400);
+    var old = btn.textContent;
+    var back = function(){
+      btn.textContent = old; btn.classList.remove('ok', 'warn');
     };
+    var done = function(){
+      btn.textContent = 'تم ✓'; btn.classList.add('ok');
+      setTimeout(back, 1400);
+    };
+    var fail = function(){
+      btn.textContent = 'ظلّلته — انسخيه';
+      btn.classList.add('warn');
+      selectBox(btn);
+      setTimeout(back, 3200);
+    };
+    var old_ = function(){ if(oldCopy(txt)) done(); else fail(); };
+
     if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(txt).then(done, function(){});
+      navigator.clipboard.writeText(txt).then(done, old_);
     }else{
-      var ta = document.createElement('textarea');
-      ta.value = txt; document.body.appendChild(ta); ta.select();
-      try{ document.execCommand('copy'); done(); }catch(e){}
-      ta.remove();
+      old_();
     }
   }
 
