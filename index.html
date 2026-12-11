@@ -477,14 +477,22 @@ input::placeholder{color:#BCB08E;font-weight:300;font-size:14.5px}
   }
   $('addg').onclick = addGuest;
 
-  /* لو سبق أن ردّت من هذا المتصفح: نعرض ردّها المسجّل ونخفي النموذج.
+  /* القفل لكل دعوة على حدة، لا لكل جهاز: من تفتح رابطها
+     ترى ردّها هي، ولو ردّ غيرها قبلها على نفس الجهاز. */
+  var doneKey = invCode || '__public';
+  function doneAll(){
+    var v = null;
+    try { v = JSON.parse(localStorage.getItem('melka_done') || 'null'); } catch(e){}
+    if(!v || typeof v !== 'object') return {};
+    /* صيغة قديمة: ردّ واحد مسطّح بلا رمز دعوة */
+    if(v.n) return { __public: v };
+    return v;
+  }
+
+  /* لو سبق أن ردّت على هذه الدعوة: نعرض ردّها ونخفي النموذج.
      "تعديل ردي" يظهر في نفس الجلسة فقط، لا بعد إعادة فتح الرابط. */
   (function restore(){
-    var raw = null;
-    try { raw = localStorage.getItem('melka_done'); } catch(e){}
-    if(!raw) return;
-    var v = null;
-    try { v = JSON.parse(raw); } catch(e){}
+    var v = doneAll()[doneKey];
     if(!v || !v.n) return;
 
     var esc = function(t){ var d = document.createElement('div'); d.textContent = t; return d.innerHTML; };
@@ -532,8 +540,9 @@ input::placeholder{color:#BCB08E;font-weight:300;font-size:14.5px}
       .then(function(res){
         if(!res || !res.ok) throw new Error((res && res.msg) || 'fail');
         try {
-          localStorage.setItem('melka_done',
-            JSON.stringify({ n:p.name, g:p.going, w:p.wth }));
+          var all = doneAll();
+          all[doneKey] = { n:p.name, g:p.going, w:p.wth };
+          localStorage.setItem('melka_done', JSON.stringify(all));
           localStorage.removeItem('melka_pending');
         } catch(e){}
 
