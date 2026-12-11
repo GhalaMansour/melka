@@ -49,6 +49,7 @@ input::placeholder{color:#BCB08E;font-weight:300}
 .dot.w{background:#E3DAC2;box-shadow:0 0 0 3px rgba(227,218,194,.3)}
 .row.wait .nm{color:#8A7F5C}
 .tm.wait{color:#B9A574}
+.side{flex:none;font-size:10.5px;font-weight:400;color:#9C7F50;background:rgba(223,153,90,.14);border:1px solid rgba(223,153,90,.3);border-radius:999px;padding:2px 8px}
 
 .tools{display:flex;gap:9px;margin-bottom:12px}
 .tools input{flex:1}
@@ -105,6 +106,12 @@ input::placeholder{color:#BCB08E;font-weight:300}
       <button class="chip" data-f="no">معتذرون</button>
     </div>
 
+    <div class="chips hide" id="sides">
+      <button class="chip on" data-g="">الجهتان</button>
+      <button class="chip" data-g="أهل العروس">أهل العروس</button>
+      <button class="chip" data-g="أهل العريس">أهل العريس</button>
+    </div>
+
     <div id="rows"></div>
     <a class="shlink" id="sheet" target="_blank" rel="noopener">فتح الجدول في Google Sheets ↗</a>
   </div>
@@ -114,7 +121,7 @@ input::placeholder{color:#BCB08E;font-weight:300}
 <script>
 (function(){
   var $ = function(id){ return document.getElementById(id); };
-  var invites = [], open_ = [], filt = 'all';
+  var invites = [], open_ = [], filt = 'all', gfilt = '', isAll = true;
 
   var saved = null;
   try{ saved = localStorage.getItem('melka_key'); }catch(e){}
@@ -133,6 +140,15 @@ input::placeholder{color:#BCB08E;font-weight:300}
         /* الورقتان: الدعوات بالاسم، وردود الرابط العام */
         invites = res.invites || [];
         open_   = res.rows    || [];
+        isAll   = res.all !== false;
+        /* أم العريس لا تحتاج فلتر جهة: كل ما تراه لها */
+        $('sides').classList.toggle('hide', !isAll);
+        if(!isAll){
+          gfilt = '';
+          document.querySelector('h1').textContent = 'معازيمي';
+          var sub = document.querySelector('.sub');
+          if(sub) sub.textContent = res.side || '';
+        }
         $('sy').textContent = res.stats.yes;
         $('sn').textContent = res.stats.no;
         $('sw').textContent = res.stats.pending;
@@ -160,6 +176,8 @@ input::placeholder{color:#BCB08E;font-weight:300}
     return true;
   }
 
+  function keepSide(r){ return !gfilt || r.g === gfilt; }
+
   function card(r){
     var wait = r.s === 'بانتظار الرد';
     var yes  = r.s === 'حاضر';
@@ -170,12 +188,14 @@ input::placeholder{color:#BCB08E;font-weight:300}
       (yes && r.w ? '<span class="wl">ومعه: ' + esc(r.w) + '</span>' : '') +
       '</div>' +
       (yes && r.c > 1 ? '<span class="cnt">' + r.c + '</span>' : '') +
+      (isAll && r.g === 'أهل العريس' ? '<span class="side">عريس</span>' : '') +
       '<span class="tm' + (wait ? ' wait' : '') + '">' + esc(when) + '</span>' +
     '</div>';
   }
 
   function draw(){
-    var a = invites.filter(keep), b = open_.filter(keep);
+    var a = invites.filter(function(r){ return keep(r) && keepSide(r); });
+    var b = gfilt === 'أهل العريس' ? [] : open_.filter(keep);
     if(!a.length && !b.length){
       var empty = (invites.length + open_.length)
         ? 'ما فيه أحد بهذا البحث' : 'ما وصل أي رد بعد 🤍';
@@ -183,20 +203,24 @@ input::placeholder{color:#BCB08E;font-weight:300}
       return;
     }
     var html = '';
-    if(a.length) html += '<div class="sec">الدعوات بالاسم · ' + a.length + '</div>' + a.map(card).join('');
+    if(a.length) html += '<div class="sec">' + (isAll ? 'الدعوات بالاسم' : 'معازيمي') +
+                         ' · ' + a.length + '</div>' + a.map(card).join('');
     if(b.length) html += '<div class="sec">ردود الرابط العام · ' + b.length + '</div>' + b.map(card).join('');
     $('rows').innerHTML = html;
   }
 
-  Array.prototype.forEach.call(document.querySelectorAll('.chip'), function(c){
-    c.onclick = function(){
-      filt = c.dataset.f;
-      Array.prototype.forEach.call(document.querySelectorAll('.chip'), function(x){
-        x.classList.toggle('on', x === c);
-      });
-      draw();
-    };
-  });
+  function wire(sel, set){
+    var list = document.querySelectorAll(sel);
+    Array.prototype.forEach.call(list, function(c){
+      c.onclick = function(){
+        set(c);
+        Array.prototype.forEach.call(list, function(x){ x.classList.toggle('on', x === c); });
+        draw();
+      };
+    });
+  }
+  wire('.chip[data-f]', function(c){ filt  = c.dataset.f; });
+  wire('.chip[data-g]', function(c){ gfilt = c.dataset.g; });
 
   $('open').onclick = function(){
     var k = $('key').value.trim();

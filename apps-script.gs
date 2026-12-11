@@ -4,8 +4,13 @@
    لمن أرسلتِ لهم رابطاً خاصاً — صفّ ينتظر ردّهم ثم يتعبّأ.
    ═══════════════════════════════════════════════════════════ */
 
-// ⚠️ غيّري هذي الكلمة — هي مفتاح صفحة «من جاي» وصفحة الروابط
+// ⚠️ غيّري هاتين الكلمتين — مفتاحا صفحة «من جاي» وصفحة الروابط
+
+// لكِ ولماما: يجهّز الدعوات ويرى كل شيء
 var ADMIN_KEY = 'CHANGE_ME';
+
+// لأم العريس: تجهّز دعواتها وترى معازيمها فقط
+var GROOM_KEY = 'CHANGE_ME_TOO';
 
 // إشعار بكل رد على إيميلك؟ خليها false لو ما تبغين
 var NOTIFY = true;
@@ -14,6 +19,8 @@ var FILE_NAME   = 'ردود دعوة غلا ومحمد';
 var SHEET_NAME  = 'ردود الدعوة';
 var INVITE_NAME = 'الدعوات بالاسم';
 var PENDING     = 'بانتظار الرد';
+var BRIDE       = 'أهل العروس';
+var GROOM       = 'أهل العريس';
 var TIME_FMT    = 'yyyy/MM/dd  hh:mm:ss am/pm';
 
 /* ───── المداخل ───── */
@@ -38,25 +45,40 @@ function doGet(e) {
     return json_(who_(p.who));
   }
   if (p.invite) {
-    if (!keyOk_(p.key)) return json_(keyMsg_());
-    return json_(invite_(p.name, p.allow === '1'));
+    var who = side_(p.key);
+    if (!who) return json_(keyMsg_());
+    return json_(invite_(p.name, p.allow === '1', who));
   }
   if (p.list) {
-    if (!keyOk_(p.list)) return json_(keyMsg_());
-    var all = readAll_();
-    return json_({ ok: true, rows: all.rows, invites: all.invites,
-                   stats: stats_(all), sheet: sheetUrl_() });
+    var me = side_(p.list);
+    if (!me) return json_(keyMsg_());
+    /* أم العريس ترى معازيمها فقط — لا قائمتنا ولا ردود رابطنا العام. */
+    var mine = me === BRIDE;
+    var all  = readAll_(mine ? '' : me);
+    return json_({ ok: true, side: me, all: mine,
+                   rows: mine ? all.rows : [], invites: all.invites,
+                   stats: stats_({ rows: mine ? all.rows : [], invites: all.invites }),
+                   sheet: mine ? sheetUrl_() : '' });
   }
   return json_({ ok: true, msg: 'يعمل' });
 }
 
-/* حارس المفتاح: يرفض الافتراضي والقصير حتى لو نُسي تغييره. */
-function keyOk_(k) {
-  if (ADMIN_KEY === 'CHANGE_ME' || String(ADMIN_KEY).length < 6) return false;
-  return String(k || '') === ADMIN_KEY;
+/* حارس المفتاح: يرفض الافتراضي والقصير حتى لو نُسي تغييره.
+   يُرجع الجهة صاحبة المفتاح، أو '' إن لم يكن مفتاحاً. */
+function usable_(k) {
+  return k && k !== 'CHANGE_ME' && k !== 'CHANGE_ME_TOO' && String(k).length >= 6;
 }
+function side_(k) {
+  k = String(k || '');
+  if (!k) return '';
+  if (usable_(ADMIN_KEY) && k === ADMIN_KEY) return BRIDE;
+  if (usable_(GROOM_KEY) && k === GROOM_KEY) return GROOM;
+  return '';
+}
+function keyOk_(k) { return side_(k) !== ''; }
+
 function keyMsg_() {
-  if (ADMIN_KEY === 'CHANGE_ME' || String(ADMIN_KEY).length < 6) {
+  if (!usable_(ADMIN_KEY)) {
     return { ok: false, msg: 'غيّري ADMIN_KEY في السكربت أولاً (٦ أحرف فأكثر)' };
   }
   return { ok: false, msg: 'مفتاح غير صحيح' };
@@ -97,16 +119,17 @@ function who_(code) {
    الرمز هو ما يربط الرد بصفّه، فلا تختلط الأسماء المتشابهة.
    وأوّل حرف فيه يحمل إذن المرافقين: m يسمح، i لا يسمح —
    فلا يحتاج الرابط أن يحمل شيئاً غير الرمز. */
-function invite_(rawName, allow) {
+function invite_(rawName, allow, who) {
   var name = clean_(rawName, 80);
   if (name.length < 2) return { ok: false, msg: 'الاسم ناقص' };
+  who = (who === GROOM) ? GROOM : BRIDE;
 
   var inv = (allow ? 'm' : 'i') + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
 
   var lock = LockService.getScriptLock();
   try { lock.waitLock(20000); } catch (err) { return { ok: false, msg: 'ازدحام، جرّب بعد ثانية' }; }
   try {
-    invSheet_().appendRow([new Date(), safe_(name), PENDING, '', '', '', '', inv]);
+    invSheet_().appendRow([new Date(), safe_(name), PENDING, '', '', '', '', inv, who]);
     SpreadsheetApp.flush();
   } catch (err) {
     return { ok: false, msg: 'ما انحفظ، جرّب مرة ثانية' };
@@ -170,7 +193,7 @@ function save_(d) {
       }
       if (!filled) {
         sh.appendRow([new Date(), safe_(name), going ? 'حاضر' : 'معتذر',
-                      safe_(wth), count, new Date(), sub, inv]);
+                      safe_(wth), count, new Date(), sub, inv, BRIDE]);
       }
     } else {
       sh.appendRow([new Date(), safe_(name), going ? 'حاضر' : 'معتذر', safe_(wth), count, sub]);
@@ -253,7 +276,12 @@ function invSheet_() {
   var ss = book_();
   var sh = ss.getSheetByName(INVITE_NAME) || ss.insertSheet(INVITE_NAME);
   sh = head_(sh, ['وقت الدعوة', 'الاسم', 'الحالة', 'المرافقون', 'العدد',
-                  'وقت الرد', 'رمز الإرسال', 'رمز الدعوة'], [7, 2]);
+                  'وقت الرد', 'رمز الإرسال', 'رمز الدعوة', 'الجهة'], [7, 2]);
+  /* ورقة أُنشئت قبل الفصل بين الجهتين */
+  if (!String(sh.getRange('I1').getValue() || '').trim()) {
+    sh.getRange('I1').setValue('الجهة')
+      .setFontWeight('bold').setBackground('#F6E7D0').setFontColor('#655723');
+  }
   /* «وقت الرد» يُكتب في خانة فارغة، فنثبّت تنسيق العمود مرة واحدة. */
   try {
     var f = sh.getRange('F2:F');
@@ -266,27 +294,34 @@ function sheetUrl_() {
   try { return book_().getUrl(); } catch (err) { return ''; }
 }
 
-function rows_(sh, timeCol) {
+function rows_(sh, timeCol, only) {
   var v = sh.getDataRange().getValues(), out = [], tz = Session.getScriptTimeZone();
   var fmt = function (d) {
     return d ? Utilities.formatDate(new Date(d), tz, 'dd/MM · HH:mm') : '';
   };
   for (var i = 1; i < v.length; i++) {
     if (!v[i][1]) continue;
+    /* صفوف قديمة بلا جهة هي من أهل العروس */
+    var g = timeCol ? (String(v[i][8] || '').trim() || BRIDE) : BRIDE;
+    if (only && g !== only) continue;
     out.push({
       t: fmt(v[i][timeCol]),
       it: timeCol ? fmt(v[i][0]) : '',
       n: String(v[i][1]),
       s: String(v[i][2]),
       w: String(v[i][3] || ''),
-      c: Number(v[i][4]) || 0
+      c: Number(v[i][4]) || 0,
+      g: g
     });
   }
   return out.reverse();
 }
 
-function readAll_() {
-  return { rows: rows_(sheet_(), 0), invites: rows_(invSheet_(), 5) };
+function readAll_(only) {
+  return {
+    rows:    only ? [] : rows_(sheet_(), 0),
+    invites: rows_(invSheet_(), 5, only || '')
+  };
 }
 
 function stats_(all) {
@@ -300,5 +335,10 @@ function stats_(all) {
     else if (r[i].s === PENDING) wait++;
     else no++;
   }
-  return { yes: yes, no: no, pending: wait, total: yes + no, invited: all.invites.length };
+  var bride = 0, groom = 0;
+  for (var j = 0; j < all.invites.length; j++) {
+    if (all.invites[j].g === GROOM) groom++; else bride++;
+  }
+  return { yes: yes, no: no, pending: wait, total: yes + no,
+           invited: all.invites.length, bride: bride, groom: groom };
 }
