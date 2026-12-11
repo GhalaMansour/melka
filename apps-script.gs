@@ -18,6 +18,9 @@ var SHEET_NAME  = 'ردود الدعوة';
 var INVITE_NAME = 'الدعوات بالاسم';
 var PENDING     = 'بانتظار الرد';
 var BRIDE       = 'أهل العروس';
+
+// أقصى عدد مرافقين تختاره الضيفة من العدّاد (هي وهم = ٥)
+var MAX_WITH    = 4;
 var GROOM       = 'أهل العريس';
 var TIME_FMT    = 'yyyy/MM/dd  hh:mm:ss am/pm';
 
@@ -34,7 +37,8 @@ function doGet(e) {
 
   if (p.save) {
     return json_(save_({
-      name: p.name, going: p.going === '1', wth: p.wth, sub: p.sub, inv: p.inv
+      name: p.name, going: p.going === '1', wth: p.wth, num: p.num,
+      sub: p.sub, inv: p.inv
     }));
   }
   /* الاسم لم يعد في الرابط: الصفحة تسأل عنه بالرمز.
@@ -206,8 +210,16 @@ function save_(d) {
   /* الإذن من الرمز نفسه لا من الطلب: رمز يبدأ بـ i دعوة منفردة،
      فأي مرافق يصل من خارج الصفحة يُهمَل. الرموز القديمة بلا
      هذه البادئة تبقى على حالها، والرابط العام يسمح. */
-  if (inv.charAt(0) === 'i') wth = '';
-  var count = going ? 1 + countNames_(wth) : 0;
+  var extra = 0;
+  if (going && inv.charAt(0) !== 'i') {
+    /* الصفحة ترسل رقماً من العدّاد؛ ونسخة قديمة قد ترسل أسماء. */
+    var n = numOf_(d.num);
+    if (n === null) extra = countNames_(wth);
+    else { extra = n; wth = n ? String(n) : ''; }
+  } else {
+    wth = '';
+  }
+  var count = going ? 1 + extra : 0;
 
   var lock = LockService.getScriptLock();
   try { lock.waitLock(20000); } catch (err) { return { ok: false, msg: 'ازدحام، جرّب بعد ثانية' }; }
@@ -273,6 +285,15 @@ function save_(d) {
   return { ok: true };
 }
 
+/* رقم العدّاد: صفر فأكثر، مقصوص على الحدّ مهما وصل من الطلب.
+   وغير الرقم يعني أن الصفحة لم ترسل عدّاداً أصلاً. */
+function numOf_(v) {
+  if (v === null || v === undefined || v === '') return null;
+  var s = String(v).trim();
+  if (!/^[0-9]{1,2}$/.test(s)) return null;
+  return Math.min(parseInt(s, 10), MAX_WITH);
+}
+
 function countNames_(s) {
   if (!s) return 0;
   return s.split(/[،,\n]+|\s+و\s+/)
@@ -291,7 +312,7 @@ function notify_(name, going, wth, count) {
     var body = name + ' ' + st + '\n';
     if (going) {
       body += 'العدد: ' + count + '\n';
-      if (wth) body += 'ومعه: ' + wth + '\n';
+      if (wth) body += 'المرافقون: ' + wth + '\n';
     }
     var s = stats_();
     body += '\nالردود: ' + s.total + '  ·  بانتظار الرد: ' + s.pending + '\n' + sheetUrl_();

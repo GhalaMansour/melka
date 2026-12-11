@@ -154,20 +154,24 @@ input::placeholder{color:#BCB08E;font-weight:300;font-size:14.5px}
 .withbox.show{display:block;animation:soft .4s var(--ease)}
 @keyframes soft{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 .tip{margin:-3px 0 10px;font-size:11.5px;font-weight:300;color:var(--gold);line-height:1.7}
-.grow{display:flex;gap:8px;margin-bottom:8px;animation:soft .3s var(--ease)}
-.grow input{flex:1;min-width:0}
-.gdel{
-  width:46px;flex:none;border:1px solid rgba(148,125,78,.3);background:#fff;border-radius:11px;
-  color:var(--gold);font-size:15px;cursor:pointer;transition:all .2s var(--ease);
+.cnt{
+  display:flex;align-items:center;justify-content:center;gap:16px;
+  padding:9px;border:1px solid rgba(148,125,78,.28);border-radius:13px;background:#fff;
 }
-.gdel:active{transform:scale(.93);background:rgba(244,196,145,.25)}
-.addg{
-  width:100%;padding:12px;border:1px dashed rgba(148,125,78,.45);border-radius:11px;
-  background:transparent;color:var(--gold);cursor:pointer;
-  font:500 13.5px 'IBM Plex Sans Arabic',sans-serif;
-  transition:all .2s var(--ease);
+.cbtn{
+  width:50px;height:50px;flex:none;border:1px solid rgba(148,125,78,.3);border-radius:50%;
+  background:rgba(244,196,145,.14);color:var(--olive-d);cursor:pointer;
+  font:400 25px/1 'IBM Plex Sans Arabic',sans-serif;
+  display:flex;align-items:center;justify-content:center;
+  transition:transform .16s var(--ease), background .2s, opacity .2s;
+  -webkit-tap-highlight-color:transparent;
 }
-.addg:active{transform:scale(.985);background:rgba(244,196,145,.18)}
+.cbtn:active{transform:scale(.9);background:rgba(244,196,145,.34)}
+.cbtn:disabled{opacity:.28;cursor:default;transform:none}
+.cval{
+  min-width:48px;text-align:center;font-size:27px;font-weight:600;
+  color:var(--olive-d);font-variant-numeric:tabular-nums;
+}
 .hint{margin-top:11px;font-size:12.5px;font-weight:400;color:var(--gold);min-height:18px;text-align:center}
 .hint b{color:var(--apricot);font-weight:600}
 
@@ -247,10 +251,13 @@ input::placeholder{color:#BCB08E;font-weight:300;font-size:14.5px}
       </div>
 
       <div class="withbox" id="wbox">
-        <label>مين معك؟</label>
-        <p class="tip">أضف اسم كل شخص معك — ولو جاي لحالك تجاوزها</p>
-        <div id="glist"></div>
-        <button type="button" class="addg" id="addg">+ إضافة ضيف</button>
+        <label>كم معك؟</label>
+        <p class="tip">اختر عدد المرافقين — ولو جاي لحالك خلّها صفر</p>
+        <div class="cnt">
+          <button type="button" class="cbtn" id="cdn" aria-label="أنقص واحداً">−</button>
+          <strong class="cval" id="cval" aria-live="polite">٠</strong>
+          <button type="button" class="cbtn" id="cup" aria-label="زد واحداً">+</button>
+        </div>
         <div class="hint" id="hint"></div>
       </div>
 
@@ -293,14 +300,22 @@ input::placeholder{color:#BCB08E;font-weight:300;font-size:14.5px}
      بعد ما غادرت البيانات الصفحة. */
   function lockFields(on){
     if(!$('nm').hidden) $('nm').disabled = on;
-    $('addg').disabled = on;
-    Array.prototype.forEach.call($('glist').querySelectorAll('input, button'),
-      function(el){ el.disabled = on; });
+    if(on){ $('cup').disabled = true; $('cdn').disabled = true; }
+    else drawCnt();
     Array.prototype.forEach.call(document.querySelectorAll('.choice .opt'),
       function(el){ el.style.pointerEvents = on ? 'none' : ''; el.style.opacity = on ? '.55' : ''; });
   }
 
   var ar = function(n){ return String(n).replace(/\d/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[d]; }); };
+
+  /* عدد المرافقين: العدّاد وحده، بلا أسماء */
+  var withN = 0, MAXW = 4;
+  /* العربية تفرّق بين الواحد والاثنين والجمع */
+  function withTxt(n){
+    n = Number(n) || 0;
+    return n === 1 ? 'شخص واحد' : n === 2 ? 'شخصان' : ar(n) + ' أشخاص';
+  }
+  function people(n){ return n === 2 ? 'شخصان' : ar(n) + ' أشخاص'; }
 
   var EV = {
     title:'حفل عقد قران غلا ومحمد',
@@ -441,41 +456,25 @@ input::placeholder{color:#BCB08E;font-weight:300;font-size:14.5px}
     el.addEventListener('keydown', function(ev){ if(ev.key===' '||ev.key==='Enter'){ ev.preventDefault(); pick(); } });
   });
 
-  /* ── خانة لكل ضيف ── */
-  var glist = $('glist');
-
-  function guests(){
-    return Array.prototype.map.call(glist.querySelectorAll('input'), function(i){
-      return i.value.trim().replace(/\s+/g,' ');
-    }).filter(function(s){ return s.length > 1; });
+  /* ── عدّاد المرافقين ── */
+  function drawCnt(){
+    $('cval').textContent = ar(withN);
+    $('cup').disabled = withN >= MAXW;
+    $('cdn').disabled = withN <= 0;
+    $('hint').innerHTML = withN
+      ? 'العدد معكم: <b>' + ar(withN + 1) + '</b>' +
+        (withN >= MAXW ? ' · الحدّ الأعلى' : '')
+      : '';
   }
-  function hint(){
-    var n = guests().length;
-    $('hint').innerHTML = n ? 'العدد معك: <b>' + ar(n + 1) + '</b>' : '';
+  function bump(d){
+    var n = withN + d;
+    if(n < 0 || n > MAXW) return;
+    withN = n;
+    drawCnt();
   }
-  function addGuest(){
-    if(glist.children.length >= 12){ return; }
-    var row = document.createElement('div');
-    row.className = 'grow';
-
-    var inp = document.createElement('input');
-    inp.type = 'text'; inp.maxLength = 50; inp.placeholder = 'اسم المرافق';
-    inp.addEventListener('input', hint);
-    inp.addEventListener('keydown', function(e){
-      if(e.key === 'Enter'){ e.preventDefault(); addGuest(); }
-    });
-
-    var del = document.createElement('button');
-    del.type = 'button'; del.className = 'gdel'; del.textContent = '✕';
-    del.setAttribute('aria-label', 'حذف');
-    del.onclick = function(){ row.remove(); hint(); };
-
-    row.appendChild(inp); row.appendChild(del);
-    glist.appendChild(row);
-    inp.focus();
-    hint();
-  }
-  $('addg').onclick = addGuest;
+  $('cup').onclick = function(){ bump(1); };
+  $('cdn').onclick = function(){ bump(-1); };
+  drawCnt();
 
   /* القفل لكل دعوة على حدة، لا لكل جهاز: من تفتح رابطها
      ترى ردّها هي، ولو ردّ غيرها قبلها على نفس الجهاز. */
@@ -500,7 +499,8 @@ input::placeholder{color:#BCB08E;font-weight:300;font-size:14.5px}
     $('done').classList.add('show');
     $('dt').textContent = 'ردّك مسجّل: ' + v.n + ' — ' + (v.g ? 'سأحضر 🤍' : 'أعتذر');
     $('dp').innerHTML = v.g
-      ? ((v.w ? 'ومعك: ' + esc(v.w) + '<br>' : '') + 'نراكم يوم الجمعة ٨ يناير')
+      ? ((v.w ? 'ومعك: ' + esc(/^\d+$/.test(String(v.w)) ? withTxt(v.w) : String(v.w)) + '<br>' : '')
+         + 'نراكم يوم الجمعة ٨ يناير')
       : 'نفتقدكم، وشكرًا لإخبارنا 🤍';
   })();
 
@@ -514,6 +514,7 @@ input::placeholder{color:#BCB08E;font-weight:300;font-size:14.5px}
   function getFallback(p){
     return fetch(API_URL + '?save=1&name=' + encodeURIComponent(p.name) +
       '&going=' + (p.going ? 1 : 0) + '&wth=' + encodeURIComponent(p.wth) +
+      '&num=' + encodeURIComponent(p.num) +
       '&sub=' + encodeURIComponent(p.sub || '') +
       '&inv=' + encodeURIComponent(p.inv || ''),
       { redirect:'follow' }).then(function(r){ return r.json(); });
@@ -527,10 +528,10 @@ input::placeholder{color:#BCB08E;font-weight:300;font-size:14.5px}
       $('err').textContent = 'صفحة الرد تُجهَّز حاليًا — جرّب بعد قليل 🤍'; return;
     }
 
-    var list = (going && !solo) ? guests() : [];
-    var p = { name:name, going:going, wth:list.join('، ') };
+    var extra = (going && !solo) ? withN : 0;
+    var p = { name:name, going:going, num:extra, wth:'' };
     if(invCode) p.inv = invCode;
-    p.sub = token({ n:p.name, g:p.going, w:p.wth, i:invCode });
+    p.sub = token({ n:p.name, g:p.going, w:extra, i:invCode });
 
     sending = true;
     $('go').disabled = true; $('go').textContent = 'جاري الإرسال…'; $('err').textContent = '';
@@ -541,7 +542,7 @@ input::placeholder{color:#BCB08E;font-weight:300;font-size:14.5px}
         if(!res || !res.ok) throw new Error((res && res.msg) || 'fail');
         try {
           var all = doneAll();
-          all[doneKey] = { n:p.name, g:p.going, w:p.wth };
+          all[doneKey] = { n:p.name, g:p.going, w:extra };
           localStorage.setItem('melka_done', JSON.stringify(all));
           localStorage.removeItem('melka_pending');
         } catch(e){}
@@ -550,7 +551,7 @@ input::placeholder{color:#BCB08E;font-weight:300;font-size:14.5px}
         $('done').classList.add('show');
         if(p.going){
           $('dt').textContent = 'وصلنا ردّك 🤍';
-          $('dp').innerHTML = (list.length ? 'سجّلناكم: ' + ar(list.length + 1) + ' أشخاص<br>' : '')
+          $('dp').innerHTML = (extra ? 'سجّلناكم: ' + people(extra + 1) + '<br>' : '')
                             + 'نراكم يوم الجمعة ٨ يناير';
         }else{
           $('dt').textContent = 'وصلنا ردّك';
