@@ -58,6 +58,8 @@ input::placeholder,textarea::placeholder{color:#BCB08E;font-weight:300}
 .mini.warn{background:#F3E3C8;border-color:#D9BE8A;color:#7A6433;font-size:12px}
 .box::selection,.box *::selection{background:rgba(223,153,90,.35)}
 .msg{text-align:center;font-size:13px;font-weight:300;color:var(--gold);padding:14px}
+.setlink{display:block;margin:-2px auto 16px;padding:8px 14px;border:0;background:none;cursor:pointer;font:400 12.5px 'IBM Plex Sans Arabic',sans-serif;color:var(--gold);opacity:.75;transition:opacity .2s}
+.setlink:hover{opacity:1;text-decoration:underline}
 .hide{display:none}
 </style>
 </head>
@@ -91,7 +93,7 @@ input::placeholder,textarea::placeholder{color:#BCB08E;font-weight:300}
     <div class="err" id="err"></div>
   </div>
 
-  <div id="out"></div>
+  <button class="setlink hide" id="settog">⚙ تعديل نص الرسالة</button>
 
   <div class="panel hide" id="tplbox">
     <label for="tpl">نص الرسالة</label>
@@ -105,6 +107,8 @@ input::placeholder,textarea::placeholder{color:#BCB08E;font-weight:300}
 ونسعد بتأكيد حضورك من الرابط🤍
 {الرابط}</textarea>
   </div>
+
+  <div id="out"></div>
 </div>
 
 <script src="config.js"></script>
@@ -184,7 +188,7 @@ input::placeholder,textarea::placeholder{color:#BCB08E;font-weight:300}
     KEY = k;
     $('keybox').classList.add('hide');
     $('main').classList.remove('hide');
-    $('tplbox').classList.remove('hide');
+    $('settog').classList.remove('hide');
     $('nm').focus();
   }
 
@@ -267,6 +271,13 @@ input::placeholder,textarea::placeholder{color:#BCB08E;font-weight:300}
   $('nm').addEventListener('keydown', function(e){
     if(e.key === 'Enter'){ e.preventDefault(); $('go').click(); }
   });
+
+  /* نص الرسالة مطويّ: يُفتح عند الحاجة فقط. */
+  $('settog').onclick = function(){
+    var box = $('tplbox'), open = box.classList.toggle('hide') === false;
+    $('settog').textContent = open ? '⚙ إخفاء نص الرسالة' : '⚙ تعديل نص الرسالة';
+    if(open) try{ box.scrollIntoView({ behavior:'smooth', block:'nearest' }); }catch(e){}
+  };
 })();
 </script>
 </body>
