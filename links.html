@@ -371,10 +371,8 @@ input::placeholder,textarea::placeholder{color:#BCB08E;font-weight:300}
       s.addEventListener('click', function(){ markSent(s.dataset.s); setTimeout(draw, 400); });
     });
     Array.prototype.forEach.call($('rows').querySelectorAll('[data-cm]'), function(b3){
-      b3.onclick = function(){
-        var r = a[b3.dataset.cm], c = CODES[r.n];
-        copy(b3, textOf(r.n, c, !!SENT[c]));
-      };
+      /* النسخ يعطي الدعوة الكاملة دائماً، ولو كان الزر «تذكير» */
+      b3.onclick = function(){ var r = a[b3.dataset.cm]; copy(b3, textOf(r.n, CODES[r.n], false)); };
     });
     Array.prototype.forEach.call($('rows').querySelectorAll('[data-cl]'), function(b4){
       b4.onclick = function(){ var r = a[b4.dataset.cl]; copy(b4, linkOf(CODES[r.n])); };
