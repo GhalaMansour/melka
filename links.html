@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>دعوة باسم · غلا ومحمد</title>
+<title>معازيمي · غلا ومحمد</title>
 <meta name="theme-color" content="#F6E7D0">
 <link rel="icon" href="logo.svg?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,15 +14,21 @@
 :root{--sugar:#F6E7D0;--apricot:#DF995A;--olive:#999459;--olive-d:#655723;--gold:#947D4E;--paper:#FDF8F0;--ease:cubic-bezier(.22,.9,.28,1)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{
-  margin:0;padding:22px 16px 60px;min-height:100svh;
+  margin:0;padding:18px 16px 60px;min-height:100svh;
   font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;color:var(--olive-d);
   background:var(--sugar);background-image:radial-gradient(120% 60% at 50% 0%, #FBF2E4 0%, var(--sugar) 60%, #EFDDC2 100%);
   background-attachment:fixed;-webkit-font-smoothing:antialiased;
 }
-.wrap{max-width:560px;margin:0 auto}
+.wrap{max-width:560px;margin:0 auto;position:relative}
 h1{margin:0 0 4px;font-size:21px;font-weight:600;text-align:center}
-.sub{margin:0 0 22px;text-align:center;font-size:13px;font-weight:300;color:var(--gold);line-height:1.8}
-.panel{background:rgba(253,248,240,.78);border:1px solid rgba(148,125,78,.22);border-radius:16px;padding:20px 18px;box-shadow:0 10px 30px -18px rgba(101,87,35,.4);margin-bottom:16px}
+.sub{margin:0 0 20px;text-align:center;font-size:13px;font-weight:300;color:var(--gold);line-height:1.8}
+
+/* الترس في الزاوية: نص الرسالة يُفتح منه، ولا يزاحم الصفحة */
+.gear{position:absolute;top:-2px;left:0;width:38px;height:38px;border:1px solid rgba(148,125,78,.25);border-radius:50%;background:rgba(253,248,240,.75);cursor:pointer;font-size:16px;color:var(--gold);line-height:1;transition:background .2s,color .2s,transform .3s var(--ease)}
+.gear:hover{background:#fff;color:var(--olive-d)}
+.gear.on{transform:rotate(60deg);background:#fff;color:var(--olive-d)}
+
+.panel{background:rgba(253,248,240,.78);border:1px solid rgba(148,125,78,.22);border-radius:16px;padding:18px;box-shadow:0 10px 30px -18px rgba(101,87,35,.4);margin-bottom:14px}
 label{display:block;font-size:13px;font-weight:500;margin:0 0 7px}
 .tip{font-size:11.5px;font-weight:300;color:var(--gold);margin:0 0 9px;line-height:1.7}
 input[type=text],input[type=password],textarea{
@@ -32,66 +38,85 @@ input[type=text],input[type=password],textarea{
 }
 input:focus,textarea:focus{border-color:var(--apricot);box-shadow:0 0 0 3px rgba(223,153,90,.16)}
 input::placeholder,textarea::placeholder{color:#BCB08E;font-weight:300}
-.row2{display:flex;gap:10px}
-.row2>div{flex:1;min-width:0}
-.chk{display:flex;align-items:center;gap:9px;margin:16px 0 2px;font-size:14px;font-weight:400;cursor:pointer}
+.chk{display:flex;align-items:center;gap:9px;margin:14px 0 2px;font-size:14px;font-weight:400;cursor:pointer}
 .chk input{width:17px;height:17px;accent-color:#DF995A;cursor:pointer;flex:none}
 .btn{
-  width:100%;margin-top:18px;padding:15px;border:0;border-radius:12px;cursor:pointer;
+  width:100%;margin-top:14px;padding:15px;border:0;border-radius:12px;cursor:pointer;
   background:var(--olive-d);color:#FDF8F0;font-family:inherit;font-size:16px;font-weight:500;
-  transition:transform .15s var(--ease),opacity .2s;
+  transition:transform .15s var(--ease),opacity .2s,background .2s;
 }
 .btn:hover{transform:translateY(-1px)}
 .btn:active{transform:scale(.99)}
 .btn[disabled]{opacity:.55;cursor:default;transform:none}
 .btn.ok{background:var(--olive)}
 .err{font-size:13px;color:#A8482F;margin-top:10px;min-height:17px;text-align:center}
-.card{background:#fff;border:1px solid rgba(148,125,78,.25);border-radius:14px;padding:16px;margin-bottom:12px}
-.card .who{font-size:17px;font-weight:500;text-align:center;margin:0 0 3px}
-.card .st{font-size:11.5px;font-weight:300;color:var(--gold);text-align:center;margin:0 0 14px}
-.box{background:#FBF4E9;border:1px solid rgba(148,125,78,.18);border-radius:10px;padding:11px 12px;font-size:12.5px;font-weight:300;line-height:1.95;white-space:pre-wrap;word-break:break-word;margin-bottom:10px;max-height:210px;overflow:auto}
-.acts{display:flex;gap:8px;flex-wrap:wrap}
-.mini{flex:1;min-width:92px;padding:11px 10px;border:1px solid rgba(148,125,78,.35);border-radius:10px;background:#fff;cursor:pointer;font-family:inherit;font-size:13px;font-weight:500;color:var(--olive-d);text-align:center;text-decoration:none;transition:background .18s}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 12px}
+.st{background:rgba(253,248,240,.8);border:1px solid rgba(148,125,78,.2);border-radius:14px;padding:12px 4px;text-align:center}
+.st b{display:block;font-size:23px;font-weight:600;line-height:1.25}
+.st span{font-size:10.5px;font-weight:300;color:var(--gold);display:block}
+.st.y b{color:var(--apricot)} .st.n b{color:var(--olive)} .st.w b{color:#B9A574}
+
+.tools{display:flex;gap:9px;margin-bottom:11px}
+.tools input{flex:1}
+.ic{width:48px;flex:none;border:1px solid rgba(148,125,78,.3);background:#fff;border-radius:11px;cursor:pointer;font-size:17px;color:var(--gold)}
+.ic:active{background:rgba(244,196,145,.25)}
+.ic.spin{animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(-360deg)}}
+
+.chips{display:flex;gap:7px;margin-bottom:10px;flex-wrap:wrap}
+.chip{padding:7px 13px;border:1px solid rgba(148,125,78,.28);border-radius:999px;background:rgba(253,248,240,.7);cursor:pointer;font:400 12.5px 'IBM Plex Sans Arabic',sans-serif;color:var(--olive-d)}
+.chip.on{background:var(--olive-d);border-color:var(--olive-d);color:#FDF8F0}
+.sec{display:flex;align-items:center;gap:9px;margin:16px 0 9px;font-size:12px;font-weight:500;color:var(--gold)}
+.sec::after{content:'';flex:1;height:1px;background:rgba(148,125,78,.22)}
+
+.row{display:flex;align-items:center;gap:10px;background:rgba(253,248,240,.82);border:1px solid rgba(148,125,78,.18);border-radius:12px;padding:11px 13px;margin-bottom:8px}
+.row.fresh{animation:pop .7s var(--ease);border-color:rgba(223,153,90,.55);background:#fff}
+@keyframes pop{0%{transform:translateY(-6px);opacity:0}100%{transform:none;opacity:1}}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.dot.y{background:var(--apricot)} .dot.n{background:#C9C2A4}
+.dot.w{background:#E3DAC2;box-shadow:0 0 0 3px rgba(227,218,194,.3)}
+.who{flex:1;min-width:0}
+.nm{display:block;font-size:14.5px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row.wait .nm{color:#8A7F5C}
+.wl{display:block;margin-top:3px;font-size:11.5px;font-weight:300;color:var(--gold);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cnt{font-size:12px;font-weight:500;color:var(--apricot);background:rgba(244,196,145,.3);padding:3px 9px;border-radius:20px;flex:none}
+.side{flex:none;font-size:10.5px;font-weight:400;color:#9C7F50;background:rgba(223,153,90,.14);border:1px solid rgba(223,153,90,.3);border-radius:999px;padding:2px 8px}
+.no{opacity:.62}
+
+/* الإجراء داخل السطر: زر واحد ظاهر، والنسخ خلف ⋯ */
+.act{display:flex;align-items:center;gap:6px;flex:none}
+.send{padding:8px 15px;border:0;border-radius:999px;background:var(--apricot);color:#fff;cursor:pointer;font:500 12.5px 'IBM Plex Sans Arabic',sans-serif;text-decoration:none;white-space:nowrap;transition:filter .2s}
+.send:hover{filter:brightness(1.06)}
+.send.again{background:rgba(253,248,240,.9);border:1px solid rgba(223,153,90,.5);color:#A5713C}
+.more{width:30px;height:30px;border:0;border-radius:50%;background:none;cursor:pointer;color:var(--gold);font-size:16px;line-height:1;flex:none}
+.more:hover{background:rgba(148,125,78,.1)}
+.copies{display:flex;gap:7px;padding:0 13px 11px;margin-top:-6px;margin-bottom:8px}
+.mini{flex:1;padding:9px;border:1px solid rgba(148,125,78,.3);border-radius:10px;background:#fff;cursor:pointer;font:500 12px 'IBM Plex Sans Arabic',sans-serif;color:var(--olive-d)}
 .mini:hover{background:#FBF4E9}
 .mini.ok{background:var(--olive);border-color:var(--olive);color:#fff}
-.mini.wa{background:var(--apricot);border-color:var(--apricot);color:#fff}
-.mini.warn{background:#F3E3C8;border-color:#D9BE8A;color:#7A6433;font-size:12px}
-.box::selection,.box *::selection{background:rgba(223,153,90,.35)}
-.msg{text-align:center;font-size:13px;font-weight:300;color:var(--gold);padding:14px}
-.golist{display:block;width:max-content;margin:18px auto 6px;padding:10px 22px;border:1px solid rgba(201,169,110,.45);border-radius:999px;background:rgba(255,255,255,.55);text-decoration:none;font:500 13.5px 'IBM Plex Sans Arabic',sans-serif;color:var(--olive-d);transition:background .2s,border-color .2s}
-.golist:hover{background:#fff;border-color:var(--gold)}
-.setlink{display:block;margin:-2px auto 16px;padding:8px 14px;border:0;background:none;cursor:pointer;font:400 12.5px 'IBM Plex Sans Arabic',sans-serif;color:var(--gold);opacity:.75;transition:opacity .2s}
-.setlink:hover{opacity:1;text-decoration:underline}
+
+.msg{text-align:center;font-size:13.5px;font-weight:300;color:var(--gold);padding:24px 0;line-height:1.9}
+.shlink{display:block;text-align:center;margin-top:18px;font-size:12.5px;color:var(--gold);text-decoration:underline;text-underline-offset:4px}
 .hide{display:none}
+[hidden]{display:none !important}
 </style>
 </head>
 <body>
 
 <div class="wrap">
-  <h1>دعوة باسم</h1>
-  <p class="sub">اكتبي اسم الضيفة — يطلع لك رابطها ورسالتها،<br>وينضاف لها صفّ بانتظار الرد</p>
+  <button class="gear hide" id="settog" title="نص الرسالة" aria-label="نص الرسالة">⚙</button>
+
+  <h1 id="ttl">معازيمي</h1>
+  <p class="sub" id="sub">اكتبي الاسم، أرسلي، وتابعي الرد — من هنا</p>
 
   <div class="panel" id="keybox">
     <label for="key">مفتاحك</label>
     <p class="tip">نفس المفتاح الذي في السكربت. يُحفظ في هذا الجهاز ولن يُطلب مرة ثانية.</p>
     <input type="password" id="key" autocomplete="current-password" placeholder="مفتاحك">
-    <button class="btn" id="savekey">حفظ</button>
+    <button class="btn" id="savekey">فتح</button>
+    <div class="err" id="gerr"></div>
   </div>
-
-  <div class="panel hide" id="main">
-    <label for="nm">اسم الضيفة</label>
-    <input type="text" id="nm" maxlength="60" autocomplete="off" placeholder="نورة المنصور">
-
-    <label class="chk"><input type="checkbox" id="allow"> أسمح لها بإضافة مرافقين</label>
-    <p class="tip">بدون هذا، ترد عن نفسها فقط.</p>
-
-    <button class="btn" id="go">جهّز الدعوة</button>
-    <div class="err" id="err"></div>
-  </div>
-
-  <a class="golist hide" id="golist" href="list.html">🤍 متابعة الردود</a>
-
-  <button class="setlink hide" id="settog">⚙ تعديل نص الرسالة</button>
 
   <div class="panel hide" id="tplbox">
     <label for="tpl">نص الرسالة</label>
@@ -106,7 +131,42 @@ input::placeholder,textarea::placeholder{color:#BCB08E;font-weight:300}
 {الرابط}</textarea>
   </div>
 
-  <div id="out"></div>
+  <div class="panel hide" id="main">
+    <label for="nm">اسم الضيفة</label>
+    <input type="text" id="nm" maxlength="60" autocomplete="off" placeholder="نورة المنصور">
+    <label class="chk"><input type="checkbox" id="allow"> أسمح لها بإضافة مرافقين</label>
+    <button class="btn" id="go">جهّزي الدعوة</button>
+    <div class="err" id="err"></div>
+  </div>
+
+  <div class="hide" id="view">
+    <div class="stats">
+      <div class="st y"><b id="sy">0</b><span>حضور</span></div>
+      <div class="st n"><b id="sn">0</b><span>اعتذار</span></div>
+      <div class="st w"><b id="sw">0</b><span>بانتظار الرد</span></div>
+    </div>
+
+    <div class="tools">
+      <input type="text" id="q" placeholder="ابحثي عن اسم…">
+      <button class="ic" id="ref" title="تحديث" aria-label="تحديث">⟳</button>
+    </div>
+
+    <div class="chips">
+      <button class="chip on" data-f="all">الكل</button>
+      <button class="chip" data-f="wait">بانتظار الرد</button>
+      <button class="chip" data-f="yes">حاضرون</button>
+      <button class="chip" data-f="no">معتذرون</button>
+    </div>
+
+    <div class="chips hide" id="sides">
+      <button class="chip on" data-g="">الجهتان</button>
+      <button class="chip" data-g="أهل العروس">أهل العروس</button>
+      <button class="chip" data-g="أهل العريس">أهل العريس</button>
+    </div>
+
+    <div id="rows"></div>
+    <a class="shlink hide" id="sheet" target="_blank" rel="noopener">فتح الجدول في Google Sheets ↗</a>
+  </div>
 </div>
 
 <script src="config.js"></script>
@@ -114,79 +174,59 @@ input::placeholder,textarea::placeholder{color:#BCB08E;font-weight:300}
 (function(){
   var $ = function(id){ return document.getElementById(id); };
   var BASE = location.href.replace(/links\.html.*$/, '');
-  var KEY = '';
+  var KEY = '', invites = [], open_ = [], filt = 'all', gfilt = '', isAll = true;
+  var fresh = '', shown = {}, CODES = {}, SENT = {};
 
   function esc(s){ var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
 
-  /* الطريقة القديمة: تعمل حيث تُرفض الحافظة الحديثة.
-     setSelectionRange ضرورية ليعمل التحديد في iOS. */
+  /* الرموز تُحفظ هنا لا في الخادم: لو عادت في القائمة لصار
+     بإمكان أي أحد يفتح رابط «معازيمي» أن يرد بدل الضيفات. */
+  function codes(){
+    var v = null;
+    try{ v = JSON.parse(localStorage.getItem('melka_codes') || 'null'); }catch(e){}
+    return (v && typeof v === 'object') ? v : {};
+  }
+  function remember(name, code){
+    var all = codes(); all[name] = code;
+    try{ localStorage.setItem('melka_codes', JSON.stringify(all)); }catch(e){}
+  }
+  function sent(){
+    var v = null;
+    try{ v = JSON.parse(localStorage.getItem('melka_sent') || 'null'); }catch(e){}
+    return (v && typeof v === 'object') ? v : {};
+  }
+  function markSent(code){
+    var all = sent(); all[code] = 1;
+    try{ localStorage.setItem('melka_sent', JSON.stringify(all)); }catch(e){}
+  }
+
+  function linkOf(code){ return BASE + '?i=' + encodeURIComponent(code); }
+  function textOf(name, code){
+    return $('tpl').value.replace(/\{الاسم\}/g, name).replace(/\{الرابط\}/g, linkOf(code));
+  }
+
   function oldCopy(txt){
     var ta = document.createElement('textarea');
-    ta.value = txt;
-    ta.setAttribute('readonly', '');
+    ta.value = txt; ta.setAttribute('readonly', '');
     ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0';
     document.body.appendChild(ta);
     var ok = false;
-    try{
-      ta.focus();
-      ta.select();
-      ta.setSelectionRange(0, txt.length);
-      ok = document.execCommand('copy');
-    }catch(e){}
+    try{ ta.focus(); ta.select(); ta.setSelectionRange(0, txt.length);
+         ok = document.execCommand('copy'); }catch(e){}
     ta.remove();
     return ok;
   }
-
-  /* آخر ملجأ: نظلّل النص أمامها لتنسخه بيدها،
-     بدل أن يصمت الزر ولا تعرف أنه فشل. */
-  function selectBox(btn){
-    var box = btn.parentNode.parentNode.querySelector('.box');
-    if(!box) return;
-    try{
-      var r = document.createRange(); r.selectNodeContents(box);
-      var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
-      box.scrollIntoView({ block:'nearest' });
-    }catch(e){}
-  }
-
   function copy(btn, txt){
     var old = btn.textContent;
-    var back = function(){
-      btn.textContent = old; btn.classList.remove('ok', 'warn');
-    };
-    var done = function(){
-      btn.textContent = 'تم ✓'; btn.classList.add('ok');
-      setTimeout(back, 1400);
-    };
-    var fail = function(){
-      btn.textContent = 'ظلّلته — انسخيه';
-      btn.classList.add('warn');
-      selectBox(btn);
-      setTimeout(back, 3200);
-    };
-    var old_ = function(){ if(oldCopy(txt)) done(); else fail(); };
-
+    var back = function(){ btn.textContent = old; btn.classList.remove('ok'); };
+    var done = function(){ btn.textContent = 'تم ✓'; btn.classList.add('ok'); setTimeout(back, 1400); };
+    var fail = function(){ btn.textContent = 'ما نُسخ'; setTimeout(back, 1800); };
+    var legacy = function(){ if(oldCopy(txt)) done(); else fail(); };
     if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(txt).then(done, old_);
-    }else{
-      old_();
-    }
+      navigator.clipboard.writeText(txt).then(done, legacy);
+    }else{ legacy(); }
   }
 
-  function unlock(k){
-    KEY = k;
-    $('keybox').classList.add('hide');
-    $('main').classList.remove('hide');
-    $('settog').classList.remove('hide');
-    /* صفحة المتابعة من هنا: رابط واحد يكفي. */
-    $('golist').href = GROOM ? 'list.html?side=g' : 'list.html';
-    $('golist').textContent = GROOM ? '🤍 معازيمي' : '🤍 متابعة الردود';
-    $('golist').classList.remove('hide');
-    $('nm').focus();
-  }
-
-  /* مفتاح في الرابط: يُحفظ ولا يُطلب أبداً — ثم يُنظَّف
-     من شريط العنوان كي لا يُنسخ مع رابط الصفحة. */
   /* ?side=g — صفحة أم العريس: بلا مفتاح إطلاقاً */
   var GROOM = false, fromUrl = '';
   try{
@@ -195,42 +235,166 @@ input::placeholder,textarea::placeholder{color:#BCB08E;font-weight:300}
     fromUrl = qs.get('k') || '';
   }catch(e){}
 
-  if(GROOM){
-    document.querySelector('.sub').innerHTML =
-      'اكتبي اسم الضيفة — يطلع لك رابطها ورسالتها،<br>وتتابعين ردّها في صفحة «معازيمي»';
-    unlock('');
-  }else{
-    if(fromUrl){
-      try{ localStorage.setItem('melka_key', fromUrl); }catch(e){}
-      try{ history.replaceState(null, '', location.pathname); }catch(e){}
-    }
-    try{
-      var saved = fromUrl || localStorage.getItem('melka_key');
-      if(saved) unlock(saved);
-    }catch(e){}
+  function unlock(k){
+    KEY = k;
+    $('keybox').classList.add('hide');
+    $('main').classList.remove('hide');
+    $('settog').classList.remove('hide');
+    $('nm').focus();
+    load();
   }
+
+  function load(quiet){
+    if(typeof API_URL !== 'string' || API_URL.indexOf('https://') !== 0){
+      $('gerr').textContent = 'لم يُربط رابط Apps Script بعد في config.js'; return;
+    }
+    if(quiet) $('ref').classList.add('spin');
+    fetch(API_URL + (GROOM ? '?glist=1' : '?list=' + encodeURIComponent(KEY)), { redirect:'follow' })
+      .then(function(r){ return r.json(); })
+      .then(function(res){
+        if(!res || !res.ok) throw new Error((res && res.msg) || 'تعذّر الفتح');
+        if(!GROOM) try{ localStorage.setItem('melka_key', KEY); }catch(e){}
+        invites = res.invites || [];
+        open_   = res.rows    || [];
+        isAll   = res.all !== false;
+        $('sides').classList.toggle('hide', !isAll);
+        if(!isAll) gfilt = '';
+        if(res.sheet){ $('sheet').href = res.sheet; $('sheet').classList.remove('hide'); }
+        $('view').classList.remove('hide');
+        stats();
+        draw();
+      })
+      .catch(function(err){
+        if(quiet) return;
+        $('gerr').textContent = err.message || 'تعذّر الفتح';
+        if(!GROOM){
+          try{ localStorage.removeItem('melka_key'); }catch(e){}
+          $('keybox').classList.remove('hide');
+          $('main').classList.add('hide');
+          $('settog').classList.add('hide');
+          $('view').classList.add('hide');
+        }
+      })
+      .then(function(){ $('ref').classList.remove('spin'); });
+  }
+
+  /* نحسبها هنا لا من الخادم، كي يتحرّك العدّاد فور التجهيز */
+  function stats(){
+    var all = invites.concat(open_), y = 0, n = 0, w = 0;
+    all.forEach(function(r){
+      if(r.s === 'حاضر') y += (r.c || 1);
+      else if(r.s === 'معتذر') n++;
+      else w++;
+    });
+    $('sy').textContent = y; $('sn').textContent = n; $('sw').textContent = w;
+  }
+
+  function keep(r){
+    var term = $('q').value.trim();
+    if(term && r.n.indexOf(term) === -1 && (r.w || '').indexOf(term) === -1) return false;
+    if(filt === 'wait') return r.s === 'بانتظار الرد';
+    if(filt === 'yes')  return r.s === 'حاضر';
+    if(filt === 'no')   return r.s === 'معتذر';
+    return true;
+  }
+
+  function card(r, i){
+    var wait = r.s === 'بانتظار الرد', yes = r.s === 'حاضر';
+    var code = CODES[r.n] || '';
+    var was  = code && SENT[code];
+    var line = wait
+      ? (r.it ? 'جُهّزت ' + esc(r.it) : 'جاهزة')
+      : (yes ? (r.w ? 'ومعها: ' + esc(r.w) : 'حاضرة') + ' · ' + esc(r.t || '')
+             : 'اعتذرت · ' + esc(r.t || ''));
+
+    var act = '';
+    if(wait && code){
+      act = '<div class="act">' +
+        '<a class="send' + (was ? ' again' : '') + '" target="_blank" rel="noopener" href="' +
+          esc('https://wa.me/?text=' + encodeURIComponent(textOf(r.n, code))) +
+          '" data-s="' + esc(code) + '">' + (was ? 'تذكير' : 'إرسال') + '</a>' +
+        '<button class="more" data-m="' + i + '" aria-label="خيارات">⋯</button></div>';
+    }
+
+    var html = '<div class="row' + (yes ? '' : (wait ? ' wait' : ' no')) +
+        (r.n === fresh ? ' fresh' : '') + '">' +
+      '<i class="dot ' + (yes ? 'y' : (wait ? 'w' : 'n')) + '"></i>' +
+      '<div class="who"><span class="nm">' + esc(r.n) + '</span>' +
+        '<span class="wl">' + line + '</span></div>' +
+      (yes && r.c > 1 ? '<span class="cnt">' + r.c + '</span>' : '') +
+      (isAll && r.g === 'أهل العريس' ? '<span class="side">عريس</span>' : '') +
+      act + '</div>';
+
+    if(wait && code && shown[i]){
+      html += '<div class="copies">' +
+        '<button class="mini" data-cm="' + i + '">نسخ الرسالة</button>' +
+        '<button class="mini" data-cl="' + i + '">نسخ الرابط</button></div>';
+    }
+    return html;
+  }
+
+  function draw(){
+    /* تُقرأ مرة واحدة لا لكل سطر: البحث يعيد الرسم مع كل حرف */
+    CODES = codes(); SENT = sent();
+    var a = invites.filter(function(r){
+      return keep(r) && (!gfilt || r.g === gfilt);
+    });
+    var b = gfilt === 'أهل العريس' ? [] : open_.filter(keep);
+
+    if(!a.length && !b.length){
+      $('rows').innerHTML = '<div class="msg">' +
+        ((invites.length + open_.length) ? 'ما فيه أحد بهذا البحث'
+                                         : 'ابدئي بأول اسم فوق 🤍') + '</div>';
+      return;
+    }
+    var html = '';
+    if(a.length) html += a.map(function(r, i){ return card(r, i); }).join('');
+    if(b.length) html += '<div class="sec">ردود الرابط العام · ' + b.length + '</div>' +
+                         b.map(function(r){ return card(r, -1); }).join('');
+    $('rows').innerHTML = html;
+
+    Array.prototype.forEach.call($('rows').querySelectorAll('[data-m]'), function(b2){
+      b2.onclick = function(){ var i = b2.dataset.m; shown[i] = !shown[i]; draw(); };
+    });
+    Array.prototype.forEach.call($('rows').querySelectorAll('.send'), function(s){
+      s.addEventListener('click', function(){ markSent(s.dataset.s); setTimeout(draw, 400); });
+    });
+    Array.prototype.forEach.call($('rows').querySelectorAll('[data-cm]'), function(b3){
+      b3.onclick = function(){ var r = a[b3.dataset.cm]; copy(b3, textOf(r.n, CODES[r.n])); };
+    });
+    Array.prototype.forEach.call($('rows').querySelectorAll('[data-cl]'), function(b4){
+      b4.onclick = function(){ var r = a[b4.dataset.cl]; copy(b4, linkOf(CODES[r.n])); };
+    });
+  }
+
+  function wire(sel, set){
+    var list = document.querySelectorAll(sel);
+    Array.prototype.forEach.call(list, function(c){
+      c.onclick = function(){
+        set(c);
+        Array.prototype.forEach.call(list, function(x){ x.classList.toggle('on', x === c); });
+        shown = {}; draw();
+      };
+    });
+  }
+  wire('.chip[data-f]', function(c){ filt  = c.dataset.f; });
+  wire('.chip[data-g]', function(c){ gfilt = c.dataset.g; });
 
   $('savekey').onclick = function(){
     var k = $('key').value.trim();
-    if(k.length < 6){ $('key').focus(); return; }
-    try{ localStorage.setItem('melka_key', k); }catch(e){}
-    unlock(k);
+    if(k.length < 6){ $('gerr').textContent = 'المفتاح ٦ أحرف فأكثر'; $('key').focus(); return; }
+    $('gerr').textContent = ''; unlock(k);
   };
   $('key').addEventListener('keydown', function(e){
     if(e.key === 'Enter'){ e.preventDefault(); $('savekey').click(); }
   });
 
   $('go').onclick = function(){
-    var name = $('nm').value.trim().replace(/\s+/g,' ');
+    var name = $('nm').value.trim().replace(/\s+/g, ' ');
     $('err').textContent = '';
-
     if(name.length < 2){ $('err').textContent = 'اكتبي اسم الضيفة'; $('nm').focus(); return; }
-    if(typeof API_URL !== 'string' || API_URL.indexOf('https://') !== 0){
-      $('err').textContent = 'لم يُربط رابط Apps Script بعد في config.js'; return;
-    }
 
     $('go').disabled = true; $('go').textContent = 'جاري التجهيز…';
-
     fetch(API_URL + '?invite=1&name=' + encodeURIComponent(name)
                   + '&allow=' + ($('allow').checked ? '1' : '0')
                   + (GROOM ? '&side=g' : '&key=' + encodeURIComponent(KEY)),
@@ -238,35 +402,19 @@ input::placeholder,textarea::placeholder{color:#BCB08E;font-weight:300}
       .then(function(r){ return r.json(); })
       .then(function(res){
         if(!res || !res.ok) throw new Error((res && res.msg) || 'تعذّر التجهيز');
-
-        /* الرمز وحده: اسمها لا يظهر في الرابط، وإذن
-           المرافقين محمول في أوّل حرف منه. */
-        var link = BASE + '?i=' + encodeURIComponent(res.inv);
-        var text = $('tpl').value
-                     .replace(/\{الاسم\}/g, res.name)
-                     .replace(/\{الرابط\}/g, link);
-        /* واتساب يفتح ومعه النص، وهي تختار المحادثة. */
-        var wa = 'https://wa.me/?text=' + encodeURIComponent(text);
-
-        var card = document.createElement('div');
-        card.className = 'card';
-        card.innerHTML =
-          '<p class="who">' + esc(res.name) + '</p>' +
-          '<p class="st">انضاف لها صفّ بانتظار الرد</p>' +
-          '<div class="box">' + esc(text) + '</div>' +
-          '<div class="acts">' +
-            '<button class="mini" data-c="m">نسخ الرسالة</button>' +
-            '<button class="mini" data-c="l">نسخ الرابط</button>' +
-            '<a class="mini wa" href="' + esc(wa) + '" target="_blank" rel="noopener">واتساب</a>' +
-          '</div>';
-        card.querySelector('[data-c=m]').onclick = function(){ copy(this, text); };
-        card.querySelector('[data-c=l]').onclick = function(){ copy(this, link); };
-
-        $('out').insertBefore(card, $('out').firstChild);
-        $('nm').value = '';
-        /* النتيجة تحت الزر مباشرة، ومع ذلك نمرّر إليها
-           كي لا تُضغط مرة ثانية ظنّاً أن شيئاً لم يحدث. */
-        try{ card.scrollIntoView({ behavior:'smooth', block:'center' }); }catch(e){}
+        remember(res.name, res.inv);
+        /* نضيفه هنا بدل انتظار الخادم: الصفّ يظهر فوراً */
+        invites.unshift({ t:'', it:'الآن', n:res.name, s:'بانتظار الرد', w:'', c:0,
+                          g: GROOM ? 'أهل العريس' : 'أهل العروس' });
+        fresh = res.name;
+        $('nm').value = ''; $('allow').checked = false;
+        $('view').classList.remove('hide');
+        shown = {}; stats(); draw();
+        try{
+          var el = $('rows').querySelector('.fresh');
+          if(el) el.scrollIntoView({ behavior:'smooth', block:'center' });
+        }catch(e){}
+        setTimeout(function(){ fresh = ''; }, 1200);
       })
       .catch(function(e){
         $('err').textContent = (e && e.message) || 'ما وصل الطلب، تأكدي من الإنترنت';
@@ -274,28 +422,42 @@ input::placeholder,textarea::placeholder{color:#BCB08E;font-weight:300}
           try{ localStorage.removeItem('melka_key'); }catch(err){}
           $('keybox').classList.remove('hide');
           $('main').classList.add('hide');
+          $('view').classList.add('hide');
         }
       })
       .then(function(){
         $('go').disabled = false;
-        if($('err').textContent){ $('go').textContent = 'جهّز الدعوة'; return; }
+        if($('err').textContent){ $('go').textContent = 'جهّزي الدعوة'; return; }
         $('go').textContent = 'جاهزة ✓'; $('go').classList.add('ok');
         setTimeout(function(){
-          $('go').textContent = 'جهّز الدعوة'; $('go').classList.remove('ok');
-        }, 1600);
+          $('go').textContent = 'جهّزي الدعوة'; $('go').classList.remove('ok');
+        }, 1500);
       });
   };
-
   $('nm').addEventListener('keydown', function(e){
     if(e.key === 'Enter'){ e.preventDefault(); $('go').click(); }
   });
 
-  /* نص الرسالة مطويّ: يُفتح عند الحاجة فقط. */
   $('settog').onclick = function(){
-    var box = $('tplbox'), open = box.classList.toggle('hide') === false;
-    $('settog').textContent = open ? '⚙ إخفاء نص الرسالة' : '⚙ تعديل نص الرسالة';
-    if(open) try{ box.scrollIntoView({ behavior:'smooth', block:'nearest' }); }catch(e){}
+    var open = $('tplbox').classList.toggle('hide') === false;
+    $('settog').classList.toggle('on', open);
+    if(open) try{ $('tplbox').scrollIntoView({ behavior:'smooth', block:'nearest' }); }catch(e){}
   };
+  $('q').addEventListener('input', function(){ shown = {}; draw(); });
+  $('ref').onclick = function(){ load(true); };
+
+  if(GROOM){
+    $('sub').textContent = 'معازيم أهل العريس — تجهيز ومتابعة';
+    unlock('');
+  }else{
+    if(fromUrl){
+      try{ localStorage.setItem('melka_key', fromUrl); }catch(e){}
+      try{ history.replaceState(null, '', location.pathname); }catch(e){}
+    }
+    var saved = '';
+    try{ saved = fromUrl || localStorage.getItem('melka_key') || ''; }catch(e){}
+    if(saved) unlock(saved);
+  }
 })();
 </script>
 </body>
