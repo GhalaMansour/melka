@@ -461,10 +461,7 @@ input::placeholder{color:#BCB08E;font-weight:300;font-size:14.5px}
     $('cval').textContent = ar(withN);
     $('cup').disabled = withN >= MAXW;
     $('cdn').disabled = withN <= 0;
-    $('hint').innerHTML = withN
-      ? 'العدد معكم: <b>' + ar(withN + 1) + '</b>' +
-        (withN >= MAXW ? ' · الحدّ الأعلى' : '')
-      : '';
+    $('hint').innerHTML = withN ? 'العدد معكم: <b>' + ar(withN + 1) + '</b>' : '';
   }
   function bump(d){
     var n = withN + d;
