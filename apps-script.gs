@@ -311,6 +311,7 @@ function rows_(sh, timeCol, only) {
       s: String(v[i][2]),
       w: String(v[i][3] || ''),
       c: Number(v[i][4]) || 0,
+      k: timeCol ? String(v[i][7] || '') : '',
       g: g
     });
   }
