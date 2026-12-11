@@ -111,7 +111,8 @@ input::placeholder,textarea::placeholder{color:#BCB08E;font-weight:300}
   <h1 id="ttl">معازيمي</h1>
   <p class="sub" id="sub">اكتبي الاسم، أرسلي، وتابعي الرد — من هنا</p>
 
-  <div class="panel" id="keybox">
+  <!-- مخفية حتى يقرّر السكربت: كانت تومض لأم العريس قبل أن يخفيها -->
+  <div class="panel hide" id="keybox">
     <label for="key">مفتاحك</label>
     <p class="tip">نفس المفتاح الذي في السكربت. يُحفظ في هذا الجهاز ولن يُطلب مرة ثانية.</p>
     <input type="password" id="key" autocomplete="current-password" placeholder="مفتاحك">
@@ -333,7 +334,11 @@ input::placeholder,textarea::placeholder{color:#BCB08E;font-weight:300}
 
   function load(quiet){
     if(typeof API_URL !== 'string' || API_URL.indexOf('https://') !== 0){
-      $('gerr').textContent = 'لم يُربط رابط Apps Script بعد في config.js'; return;
+      var m0 = 'لم يُربط رابط Apps Script بعد في config.js';
+      if(GROOM){ $('err').textContent = m0; return; }
+      $('gerr').textContent = m0;
+      $('keybox').classList.remove('hide');
+      return;
     }
     $('ref').classList.add('spin');
     fetch(API_URL + (GROOM ? '?glist=1' : '?list=' + encodeURIComponent(KEY)), { redirect:'follow' })
@@ -350,14 +355,15 @@ input::placeholder,textarea::placeholder{color:#BCB08E;font-weight:300}
       })
       .catch(function(err){
         if(quiet) return;
-        $('gerr').textContent = err.message || 'تعذّر الفتح';
-        if(!GROOM){
-          try{ localStorage.removeItem('melka_key'); }catch(e){}
-          $('keybox').classList.remove('hide');
-          $('main').classList.add('hide');
-          $('settog').classList.add('hide');
-          $('view').classList.add('hide');
-        }
+        var m1 = err.message || 'تعذّر الفتح';
+        /* لأم العريس لا لوحة مفتاح، فيُكتب الخطأ تحت زر التجهيز */
+        if(GROOM){ $('err').textContent = m1; return; }
+        $('gerr').textContent = m1;
+        try{ localStorage.removeItem('melka_key'); }catch(e){}
+        $('keybox').classList.remove('hide');
+        $('main').classList.add('hide');
+        $('settog').classList.add('hide');
+        $('view').classList.add('hide');
       })
       .then(function(){ $('ref').classList.remove('spin'); });
   }
@@ -558,6 +564,7 @@ input::placeholder,textarea::placeholder{color:#BCB08E;font-weight:300}
     var saved = '';
     try{ saved = fromUrl || localStorage.getItem('melka_key') || ''; }catch(e){}
     if(saved) unlock(saved);
+    else $('keybox').classList.remove('hide');
   }
 })();
 </script>
