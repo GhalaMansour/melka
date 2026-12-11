@@ -14,6 +14,7 @@ var FILE_NAME   = 'ردود دعوة غلا ومحمد';
 var SHEET_NAME  = 'ردود الدعوة';
 var INVITE_NAME = 'الدعوات بالاسم';
 var PENDING     = 'بانتظار الرد';
+var TIME_FMT    = 'yyyy/MM/dd  hh:mm:ss am/pm';
 
 /* ───── المداخل ───── */
 
@@ -157,10 +158,10 @@ function save_(d) {
             sh.getRange(j + 1, 3, 1, 5).setValues([[
               going ? 'حاضر' : 'معتذر', safe_(wth), count, new Date(), sub
             ]]);
-            /* الخانة كانت فارغة فتعرض التاريخ بلا ساعة:
-               نعطيها تنسيق «وقت الدعوة» نفسه. */
+            /* تنسيق صريح، لا منسوخ: نسخ تنسيق خانة أخرى قد
+               يعيد تنسيقاً فارغاً فلا تعرض الخانة شيئاً. */
             try {
-              sh.getRange(j + 1, 6).setNumberFormat(sh.getRange(j + 1, 1).getNumberFormat());
+              sh.getRange(j + 1, 6).setNumberFormat(TIME_FMT);
             } catch (e2) {}
             filled = true;
           }
@@ -251,8 +252,14 @@ function sheet_() {
 function invSheet_() {
   var ss = book_();
   var sh = ss.getSheetByName(INVITE_NAME) || ss.insertSheet(INVITE_NAME);
-  return head_(sh, ['وقت الدعوة', 'الاسم', 'الحالة', 'المرافقون', 'العدد',
-                    'وقت الرد', 'رمز الإرسال', 'رمز الدعوة'], [7, 2]);
+  sh = head_(sh, ['وقت الدعوة', 'الاسم', 'الحالة', 'المرافقون', 'العدد',
+                  'وقت الرد', 'رمز الإرسال', 'رمز الدعوة'], [7, 2]);
+  /* «وقت الرد» يُكتب في خانة فارغة، فنثبّت تنسيق العمود مرة واحدة. */
+  try {
+    var f = sh.getRange('F2:F');
+    if (f.getNumberFormat() !== TIME_FMT) f.setNumberFormat(TIME_FMT);
+  } catch (err) {}
+  return sh;
 }
 
 function sheetUrl_() {
