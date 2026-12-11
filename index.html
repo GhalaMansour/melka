@@ -134,6 +134,8 @@ input[type=text]:focus{border-color:var(--apricot);box-shadow:0 0 0 3px rgba(223
 .named{text-align:center;margin:2px 0 4px}
 .named .nlab{display:block;font-size:12px;font-weight:400;color:var(--gold);letter-spacing:0;word-spacing:.1em;margin-bottom:5px}
 .named .nval{display:block;font-size:19px;font-weight:500;color:var(--olive-d);line-height:1.6}
+.named .nval.wait{color:#C7BB99;letter-spacing:.22em;animation:breathe 1.4s ease-in-out infinite}
+@keyframes breathe{0%,100%{opacity:.45}50%{opacity:1}}
 input::placeholder{color:#BCB08E;font-weight:300;font-size:14.5px}
 
 .choice{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
@@ -373,20 +375,55 @@ input::placeholder{color:#BCB08E;font-weight:300;font-size:14.5px}
   /* solo=1: رابط باسم ضيفة واحدة بلا خانة مرافقين.
      بدونه لا يتغيّر شيء في الرابط العام. */
   var solo = false, invCode = '';
+
+  /* الاسم يُعرض نصاً لا خانة كتابة. */
+  function showNamed(txt, waiting){
+    $('nm').value = waiting ? '' : txt;
+    $('nm').readOnly = true;
+    $('nm').hidden = true;
+    $('nmlab').hidden = true;
+    $('nval').textContent = txt;
+    $('nval').classList.toggle('wait', !!waiting);
+    $('named').hidden = false;
+  }
+
+  /* تعذّر جلب الاسم: نرجع الخانة بدل أن تعجز عن الرد. */
+  function nameFailed(){
+    $('named').hidden = true;
+    $('nm').hidden = false; $('nmlab').hidden = false;
+    $('nm').readOnly = false; $('nm').value = '';
+    $('go').disabled = false; $('go').textContent = 'تأكيد';
+  }
+
+  /* الرابط القصير يحمل الرمز وحده؛ الاسم يأتي من الجدول. */
+  function fetchName(code){
+    if(typeof API_URL !== 'string' || API_URL.indexOf('https://') !== 0){ nameFailed(); return; }
+    $('go').disabled = true; $('go').textContent = 'لحظة…';
+    fetch(API_URL + '?who=' + encodeURIComponent(code), { redirect:'follow' })
+      .then(function(r){ return r.json(); })
+      .then(function(res){
+        if(!res || !res.ok || !res.name) throw new Error('x');
+        showNamed(res.name, false);
+        $('go').disabled = false; $('go').textContent = 'تأكيد';
+      })
+      .catch(nameFailed);
+  }
+
   try{
     var q = new URLSearchParams(location.search);
-    var g = q.get('g');
-    if(g) $('nm').value = g.slice(0,60);
-    solo = q.get('solo') === '1';
-    invCode = String(q.get('inv') || '').slice(0,48);
+    var sid = String(q.get('i') || '').slice(0,48);
 
-    /* دعوة مخصّصة باسمها: الاسم يُعرض نصاً لا خانة كتابة. */
-    if(g){
-      $('nm').readOnly = true;
-      $('nm').hidden = true;
-      $('nmlab').hidden = true;
-      $('nval').textContent = $('nm').value;
-      $('named').hidden = false;
+    if(sid){
+      invCode = sid;
+      solo = sid.charAt(0) !== 'm';   /* m يسمح بالمرافقين */
+      showNamed('⋯', true);
+      fetchName(sid);
+    }else{
+      /* الروابط القديمة تحمل الاسم في g */
+      var g = q.get('g');
+      solo = q.get('solo') === '1';
+      invCode = String(q.get('inv') || '').slice(0,48);
+      if(g) showNamed(g.slice(0,60), false);
     }
   }catch(e){}
 

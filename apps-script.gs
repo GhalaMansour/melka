@@ -31,9 +31,14 @@ function doGet(e) {
       name: p.name, going: p.going === '1', wth: p.wth, sub: p.sub, inv: p.inv
     }));
   }
+  /* الاسم لم يعد في الرابط: الصفحة تسأل عنه بالرمز.
+     لا يكشف شيئاً سوى اسم من بيده الدعوة أصلاً. */
+  if (p.who) {
+    return json_(who_(p.who));
+  }
   if (p.invite) {
     if (!keyOk_(p.key)) return json_(keyMsg_());
-    return json_(invite_(p.name));
+    return json_(invite_(p.name, p.allow === '1'));
   }
   if (p.list) {
     if (!keyOk_(p.list)) return json_(keyMsg_());
@@ -73,13 +78,29 @@ function clean_(t, max) {
 
 /* ───── دعوة باسم ───── */
 
+function who_(code) {
+  code = String(code || '').trim().slice(0, 48);
+  if (!/^[A-Za-z0-9_-]{6,48}$/.test(code)) return { ok: false };
+  try {
+    var v = invSheet_().getDataRange().getValues();
+    for (var i = 1; i < v.length; i++) {
+      if (String(v[i][7] || '').trim() === code) {
+        return { ok: true, name: String(v[i][1] || '').replace(/^'/, '') };
+      }
+    }
+  } catch (err) {}
+  return { ok: false };
+}
+
 /* صفّ بانتظار الرد ورمز دعوة خاص بهذا الشخص.
-   الرمز هو ما يربط الرد بصفّه، فلا تختلط الأسماء المتشابهة. */
-function invite_(rawName) {
+   الرمز هو ما يربط الرد بصفّه، فلا تختلط الأسماء المتشابهة.
+   وأوّل حرف فيه يحمل إذن المرافقين: m يسمح، i لا يسمح —
+   فلا يحتاج الرابط أن يحمل شيئاً غير الرمز. */
+function invite_(rawName, allow) {
   var name = clean_(rawName, 80);
   if (name.length < 2) return { ok: false, msg: 'الاسم ناقص' };
 
-  var inv = 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+  var inv = (allow ? 'm' : 'i') + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
 
   var lock = LockService.getScriptLock();
   try { lock.waitLock(20000); } catch (err) { return { ok: false, msg: 'ازدحام، جرّب بعد ثانية' }; }

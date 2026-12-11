@@ -216,15 +216,16 @@ input::placeholder,textarea::placeholder{color:#BCB08E;font-weight:300}
     $('go').disabled = true; $('go').textContent = 'جاري التجهيز…';
 
     fetch(API_URL + '?invite=1&name=' + encodeURIComponent(name)
-                  + '&key='  + encodeURIComponent(KEY), { redirect:'follow' })
+                  + '&allow=' + ($('allow').checked ? '1' : '0')
+                  + '&key='   + encodeURIComponent(KEY), { redirect:'follow' })
       .then(function(r){ return r.json(); })
       .then(function(res){
         if(!res || !res.ok) throw new Error((res && res.msg) || 'تعذّر التجهيز');
 
         var tel  = phone($('tel').value);
-        var link = BASE + '?g=' + encodeURIComponent(res.name)
-                        + '&inv=' + encodeURIComponent(res.inv)
-                        + ($('allow').checked ? '' : '&solo=1');
+        /* الرمز وحده: اسمها لا يظهر في الرابط، وإذن
+           المرافقين محمول في أوّل حرف منه. */
+        var link = BASE + '?i=' + encodeURIComponent(res.inv);
         var text = $('tpl').value
                      .replace(/\{الاسم\}/g, res.name)
                      .replace(/\{الرابط\}/g, link);
