@@ -136,6 +136,11 @@ function save_(d) {
             sh.getRange(j + 1, 3, 1, 5).setValues([[
               going ? 'حاضر' : 'معتذر', safe_(wth), count, new Date(), sub
             ]]);
+            /* الخانة كانت فارغة فتعرض التاريخ بلا ساعة:
+               نعطيها تنسيق «وقت الدعوة» نفسه. */
+            try {
+              sh.getRange(j + 1, 6).setNumberFormat(sh.getRange(j + 1, 1).getNumberFormat());
+            } catch (e2) {}
             filled = true;
           }
           break;   /* ردّت على هذه الدعوة من قبل: رأي جديد = صفّ جديد */

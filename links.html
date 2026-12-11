@@ -44,6 +44,7 @@ input::placeholder,textarea::placeholder{color:#BCB08E;font-weight:300}
 .btn:hover{transform:translateY(-1px)}
 .btn:active{transform:scale(.99)}
 .btn[disabled]{opacity:.55;cursor:default;transform:none}
+.btn.ok{background:var(--olive)}
 .err{font-size:13px;color:#A8482F;margin-top:10px;min-height:17px;text-align:center}
 .card{background:#fff;border:1px solid rgba(148,125,78,.25);border-radius:14px;padding:16px;margin-bottom:12px}
 .card .who{font-size:17px;font-weight:500;text-align:center;margin:0 0 3px}
@@ -90,6 +91,8 @@ input::placeholder,textarea::placeholder{color:#BCB08E;font-weight:300}
     <div class="err" id="err"></div>
   </div>
 
+  <div id="out"></div>
+
   <div class="panel hide" id="tplbox">
     <label for="tpl">نص الرسالة</label>
     <p class="tip">اكتبي <code>{الاسم}</code> مكان اسمها، و<code>{الرابط}</code> مكان الرابط.</p>
@@ -102,8 +105,6 @@ input::placeholder,textarea::placeholder{color:#BCB08E;font-weight:300}
 ونسعد بتأكيد حضورك من الرابط🤍
 {الرابط}</textarea>
   </div>
-
-  <div id="out"></div>
 </div>
 
 <script src="config.js"></script>
@@ -240,7 +241,10 @@ input::placeholder,textarea::placeholder{color:#BCB08E;font-weight:300}
         card.querySelector('[data-c=l]').onclick = function(){ copy(this, link); };
 
         $('out').insertBefore(card, $('out').firstChild);
-        $('nm').value = ''; $('tel').value = ''; $('nm').focus();
+        $('nm').value = ''; $('tel').value = '';
+        /* النتيجة تحت الزر مباشرة، ومع ذلك نمرّر إليها
+           كي لا تُضغط مرة ثانية ظنّاً أن شيئاً لم يحدث. */
+        try{ card.scrollIntoView({ behavior:'smooth', block:'center' }); }catch(e){}
       })
       .catch(function(e){
         $('err').textContent = (e && e.message) || 'ما وصل الطلب، تأكدي من الإنترنت';
@@ -250,7 +254,14 @@ input::placeholder,textarea::placeholder{color:#BCB08E;font-weight:300}
           $('main').classList.add('hide');
         }
       })
-      .then(function(){ $('go').disabled = false; $('go').textContent = 'جهّز الدعوة'; });
+      .then(function(){
+        $('go').disabled = false;
+        if($('err').textContent){ $('go').textContent = 'جهّز الدعوة'; return; }
+        $('go').textContent = 'جاهزة ✓'; $('go').classList.add('ok');
+        setTimeout(function(){
+          $('go').textContent = 'جهّز الدعوة'; $('go').classList.remove('ok');
+        }, 1600);
+      });
   };
 
   $('nm').addEventListener('keydown', function(e){
