@@ -179,16 +179,28 @@ input::placeholder,textarea::placeholder{color:#BCB08E;font-weight:300}
 
   /* مفتاح في الرابط: يُحفظ ولا يُطلب أبداً — ثم يُنظَّف
      من شريط العنوان كي لا يُنسخ مع رابط الصفحة. */
-  var fromUrl = '';
-  try{ fromUrl = new URLSearchParams(location.search).get('k') || ''; }catch(e){}
-  if(fromUrl){
-    try{ localStorage.setItem('melka_key', fromUrl); }catch(e){}
-    try{ history.replaceState(null, '', location.pathname); }catch(e){}
-  }
+  /* ?side=g — صفحة أم العريس: بلا مفتاح إطلاقاً */
+  var GROOM = false, fromUrl = '';
   try{
-    var saved = fromUrl || localStorage.getItem('melka_key');
-    if(saved) unlock(saved);
+    var qs = new URLSearchParams(location.search);
+    GROOM   = qs.get('side') === 'g';
+    fromUrl = qs.get('k') || '';
   }catch(e){}
+
+  if(GROOM){
+    document.querySelector('.sub').innerHTML =
+      'اكتبي اسم الضيفة — يطلع لك رابطها ورسالتها،<br>وتتابعين ردّها في صفحة «معازيمي»';
+    unlock('');
+  }else{
+    if(fromUrl){
+      try{ localStorage.setItem('melka_key', fromUrl); }catch(e){}
+      try{ history.replaceState(null, '', location.pathname); }catch(e){}
+    }
+    try{
+      var saved = fromUrl || localStorage.getItem('melka_key');
+      if(saved) unlock(saved);
+    }catch(e){}
+  }
 
   $('savekey').onclick = function(){
     var k = $('key').value.trim();
@@ -213,7 +225,8 @@ input::placeholder,textarea::placeholder{color:#BCB08E;font-weight:300}
 
     fetch(API_URL + '?invite=1&name=' + encodeURIComponent(name)
                   + '&allow=' + ($('allow').checked ? '1' : '0')
-                  + '&key='   + encodeURIComponent(KEY), { redirect:'follow' })
+                  + (GROOM ? '&side=g' : '&key=' + encodeURIComponent(KEY)),
+          { redirect:'follow' })
       .then(function(r){ return r.json(); })
       .then(function(res){
         if(!res || !res.ok) throw new Error((res && res.msg) || 'تعذّر التجهيز');
@@ -249,7 +262,7 @@ input::placeholder,textarea::placeholder{color:#BCB08E;font-weight:300}
       })
       .catch(function(e){
         $('err').textContent = (e && e.message) || 'ما وصل الطلب، تأكدي من الإنترنت';
-        if(/مفتاح/.test($('err').textContent)){
+        if(!GROOM && /مفتاح/.test($('err').textContent)){
           try{ localStorage.removeItem('melka_key'); }catch(err){}
           $('keybox').classList.remove('hide');
           $('main').classList.add('hide');

@@ -124,14 +124,19 @@ input::placeholder{color:#BCB08E;font-weight:300}
   var invites = [], open_ = [], filt = 'all', gfilt = '', isAll = true;
 
   /* مفتاح في الرابط: يُحفظ ولا يُطلب أبداً. */
-  var fromUrl = '';
-  try{ fromUrl = new URLSearchParams(location.search).get('k') || ''; }catch(e){}
-  if(fromUrl){
+  /* ?side=g — صفحة أم العريس: بلا مفتاح إطلاقاً */
+  var GROOM = false, fromUrl = '';
+  try{
+    var qs = new URLSearchParams(location.search);
+    GROOM   = qs.get('side') === 'g';
+    fromUrl = qs.get('k') || '';
+  }catch(e){}
+  if(!GROOM && fromUrl){
     try{ localStorage.setItem('melka_key', fromUrl); }catch(e){}
     try{ history.replaceState(null, '', location.pathname); }catch(e){}
   }
   var saved = null;
-  try{ saved = fromUrl || localStorage.getItem('melka_key'); }catch(e){}
+  if(!GROOM) try{ saved = fromUrl || localStorage.getItem('melka_key'); }catch(e){}
 
   function load(key){
     if(typeof API_URL !== 'string' || API_URL.indexOf('https://') !== 0){
@@ -139,11 +144,12 @@ input::placeholder{color:#BCB08E;font-weight:300}
       return;
     }
     $('open').disabled = true; $('open').textContent = 'جاري الفتح…'; $('gerr').textContent = '';
-    fetch(API_URL + '?list=' + encodeURIComponent(key), { redirect:'follow' })
+    fetch(API_URL + (GROOM ? '?glist=1' : '?list=' + encodeURIComponent(key)),
+          { redirect:'follow' })
       .then(function(r){ return r.json(); })
       .then(function(res){
         if(!res || !res.ok) throw new Error((res && res.msg) || 'تعذّر الفتح');
-        try{ localStorage.setItem('melka_key', key); }catch(e){}
+        if(!GROOM) try{ localStorage.setItem('melka_key', key); }catch(e){}
         /* الورقتان: الدعوات بالاسم، وردود الرابط العام */
         invites = res.invites || [];
         open_   = res.rows    || [];
@@ -167,7 +173,7 @@ input::placeholder{color:#BCB08E;font-weight:300}
       })
       .catch(function(err){
         $('gerr').textContent = err.message || 'تعذّر الفتح';
-        try{ localStorage.removeItem('melka_key'); }catch(e){}
+        if(!GROOM) try{ localStorage.removeItem('melka_key'); }catch(e){}
       })
       .then(function(){ $('open').disabled = false; $('open').textContent = 'فتح القائمة'; });
   }
@@ -238,7 +244,7 @@ input::placeholder{color:#BCB08E;font-weight:300}
   $('q').addEventListener('input', draw);
   $('ref').onclick = function(){ var k = null; try{ k = localStorage.getItem('melka_key'); }catch(e){} if(k) load(k); };
 
-  if(saved) load(saved);
+  if(GROOM) load(''); else if(saved) load(saved);
 })();
 </script>
 </body>

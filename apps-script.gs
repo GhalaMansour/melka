@@ -4,13 +4,11 @@
    لمن أرسلتِ لهم رابطاً خاصاً — صفّ ينتظر ردّهم ثم يتعبّأ.
    ═══════════════════════════════════════════════════════════ */
 
-// ⚠️ غيّري هاتين الكلمتين — مفتاحا صفحة «من جاي» وصفحة الروابط
-
-// لكِ ولماما: يجهّز الدعوات ويرى كل شيء
+// ⚠️ غيّري هذي الكلمة — مفتاحك أنتِ وماما، يفتح كل شيء
 var ADMIN_KEY = 'CHANGE_ME';
 
-// لأم العريس: تجهّز دعواتها وترى معازيمها فقط
-var GROOM_KEY = 'CHANGE_ME_TOO';
+/* أم العريس بلا مفتاح: روابطها تنتهي بـ ?side=g
+   تجهّز دعواتها وترى معازيمها فقط، ولا ترى شيئاً من عندكم. */
 
 // إشعار بكل رد على إيميلك؟ خليها false لو ما تبغين
 var NOTIFY = true;
@@ -45,20 +43,24 @@ function doGet(e) {
     return json_(who_(p.who));
   }
   if (p.invite) {
-    var who = side_(p.key);
+    /* side=g دعوة من أم العريس — بلا مفتاح بطلب غلا */
+    var who = (p.side === 'g') ? GROOM : side_(p.key);
     if (!who) return json_(keyMsg_());
     return json_(invite_(p.name, p.allow === '1', who));
   }
+  /* قائمة أم العريس: معازيمها وحدها، بلا مفتاح */
+  if (p.glist) {
+    var g = readAll_(GROOM);
+    return json_({ ok: true, side: GROOM, all: false, rows: [],
+                   invites: g.invites,
+                   stats: stats_({ rows: [], invites: g.invites }), sheet: '' });
+  }
   if (p.list) {
-    var me = side_(p.list);
-    if (!me) return json_(keyMsg_());
-    /* أم العريس ترى معازيمها فقط — لا قائمتنا ولا ردود رابطنا العام. */
-    var mine = me === BRIDE;
-    var all  = readAll_(mine ? '' : me);
-    return json_({ ok: true, side: me, all: mine,
-                   rows: mine ? all.rows : [], invites: all.invites,
-                   stats: stats_({ rows: mine ? all.rows : [], invites: all.invites }),
-                   sheet: mine ? sheetUrl_() : '' });
+    if (!side_(p.list)) return json_(keyMsg_());
+    var all = readAll_('');
+    return json_({ ok: true, side: BRIDE, all: true,
+                   rows: all.rows, invites: all.invites,
+                   stats: stats_(all), sheet: sheetUrl_() });
   }
   return json_({ ok: true, msg: 'يعمل' });
 }
@@ -66,14 +68,12 @@ function doGet(e) {
 /* حارس المفتاح: يرفض الافتراضي والقصير حتى لو نُسي تغييره.
    يُرجع الجهة صاحبة المفتاح، أو '' إن لم يكن مفتاحاً. */
 function usable_(k) {
-  return k && k !== 'CHANGE_ME' && k !== 'CHANGE_ME_TOO' && String(k).length >= 6;
+  return k && k !== 'CHANGE_ME' && String(k).length >= 6;
 }
 function side_(k) {
   k = String(k || '');
   if (!k) return '';
-  if (usable_(ADMIN_KEY) && k === ADMIN_KEY) return BRIDE;
-  if (usable_(GROOM_KEY) && k === GROOM_KEY) return GROOM;
-  return '';
+  return (usable_(ADMIN_KEY) && k === ADMIN_KEY) ? BRIDE : '';
 }
 function keyOk_(k) { return side_(k) !== ''; }
 
