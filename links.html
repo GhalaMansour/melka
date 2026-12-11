@@ -226,6 +226,21 @@ input::placeholder,textarea::placeholder{color:#BCB08E;font-weight:300}
     }catch(e){}
   }
 
+  /* رمز العملية: يُولَّد لكل ضغطة ويبقى حتى تنجح. فلو انقطعت
+     الشبكة بعد الحفظ وأعادت الضغط، وصل الرمز نفسه فلم تُنشأ
+     دعوة ثانية. وتغيير الاسم أو الإذن يبدأ عملية جديدة. */
+  var rid = '';
+  function newRid(){
+    var cs = 'abcdefghijklmnopqrstuvwxyz0123456789', s = Date.now().toString(36);
+    try{
+      var a = new Uint8Array(24); crypto.getRandomValues(a);
+      for(var i = 0; i < a.length && s.length < 20; i++){
+        if(a[i] < 252) s += cs.charAt(a[i] % 36);
+      }
+    }catch(e){ s += Math.random().toString(36).slice(2, 10); }
+    return s;
+  }
+
   function linkOf(code){ return BASE + '?i=' + encodeURIComponent(code); }
   function textOf(name, code, remind){
     var t = (remind ? $('rtpl') : $('tpl')).value;
@@ -450,13 +465,16 @@ input::placeholder,textarea::placeholder{color:#BCB08E;font-weight:300}
     if(name.length < 2){ $('err').textContent = 'اكتبي اسم الضيفة'; $('nm').focus(); return; }
 
     $('go').disabled = true; $('go').textContent = 'جاري التجهيز…';
+    if(!rid) rid = newRid();
     fetch(API_URL + '?invite=1&name=' + encodeURIComponent(name)
+                  + '&rid=' + encodeURIComponent(rid)
                   + '&allow=' + ($('allow').checked ? '1' : '0')
                   + (GROOM ? '&side=g' : '&key=' + encodeURIComponent(KEY)),
           { redirect:'follow' })
       .then(function(r){ return r.json(); })
       .then(function(res){
         if(!res || !res.ok) throw new Error((res && res.msg) || 'تعذّر التجهيز');
+        rid = '';   /* نجحت: الضغطة القادمة عملية جديدة */
         remember(res.name, res.inv);
         /* نضيفه هنا بدل انتظار الخادم: الصفّ يظهر فوراً */
         invites.unshift({ t:'', it:'الآن', n:res.name, s:'بانتظار الرد', w:'', c:0,
@@ -492,6 +510,9 @@ input::placeholder,textarea::placeholder{color:#BCB08E;font-weight:300}
   $('nm').addEventListener('keydown', function(e){
     if(e.key === 'Enter'){ e.preventDefault(); $('go').click(); }
   });
+  /* اسم جديد أو إذن مختلف = دعوة أخرى، لا إعادة محاولة */
+  $('nm').addEventListener('input', function(){ rid = ''; });
+  $('allow').addEventListener('change', function(){ rid = ''; });
 
   $('settog').onclick = function(){
     var open = $('tplbox').classList.toggle('hide') === false;

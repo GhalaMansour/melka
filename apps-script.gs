@@ -46,7 +46,7 @@ function doGet(e) {
     /* side=g دعوة من أم العريس — بلا مفتاح بطلب غلا */
     var who = (p.side === 'g') ? GROOM : side_(p.key);
     if (!who) return json_(keyMsg_());
-    return json_(invite_(p.name, p.allow === '1', who));
+    return json_(invite_(p.name, p.allow === '1', who, p.rid));
   }
   /* تسجيل أن الدعوة أُرسلت — نفس بوابة التجهيز */
   if (p.sent) {
@@ -125,17 +125,31 @@ function who_(code) {
    الرمز هو ما يربط الرد بصفّه، فلا تختلط الأسماء المتشابهة.
    وأوّل حرف فيه يحمل إذن المرافقين: m يسمح، i لا يسمح —
    فلا يحتاج الرابط أن يحمل شيئاً غير الرمز. */
-function invite_(rawName, allow, who) {
+function invite_(rawName, allow, who, rid) {
   var name = clean_(rawName, 80);
   if (name.length < 2) return { ok: false, msg: 'الاسم ناقص' };
   who = (who === GROOM) ? GROOM : BRIDE;
 
-  var inv = (allow ? 'm' : 'i') + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+  /* رمز العملية يأتي من الصفحة: ضغطة ثانية بعد انقطاع الشبكة
+     تحمله نفسه، فنجد الصفّ ولا نُنشئ دعوة ثانية. وإن لم يصل
+     رمز صالح وَلَّدناه هنا كما كان. */
+  rid = String(rid || '').trim();
+  var inv = (allow ? 'm' : 'i') +
+            (/^[a-z0-9]{10,30}$/.test(rid)
+              ? rid
+              : Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
 
   var lock = LockService.getScriptLock();
   try { lock.waitLock(20000); } catch (err) { return { ok: false, msg: 'ازدحام، جرّب بعد ثانية' }; }
   try {
-    invSheet_().appendRow([new Date(), safe_(name), PENDING, '', '', '', '', inv, who, '']);
+    var sh = invSheet_(), v = sh.getDataRange().getValues();
+    for (var i = 1; i < v.length; i++) {
+      if (String(v[i][7] || '').trim() === inv) {
+        /* العملية نفسها وصلت مرتين: الصفّ موجود فلا يُكرَّر */
+        return { ok: true, inv: inv, name: String(v[i][1] || name), repeat: true };
+      }
+    }
+    sh.appendRow([new Date(), safe_(name), PENDING, '', '', '', '', inv, who, '']);
     SpreadsheetApp.flush();
   } catch (err) {
     return { ok: false, msg: 'ما انحفظ، جرّب مرة ثانية' };
@@ -189,6 +203,10 @@ function save_(d) {
   /* نوع صريح: نص "false" أو أي قيمة غريبة لا تُعدّ حضوراً */
   var going = (d.going === true || d.going === 1 || d.going === '1');
   var wth   = going ? clean_(d.wth, 300) : '';
+  /* الإذن من الرمز نفسه لا من الطلب: رمز يبدأ بـ i دعوة منفردة،
+     فأي مرافق يصل من خارج الصفحة يُهمَل. الرموز القديمة بلا
+     هذه البادئة تبقى على حالها، والرابط العام يسمح. */
+  if (inv.charAt(0) === 'i') wth = '';
   var count = going ? 1 + countNames_(wth) : 0;
 
   var lock = LockService.getScriptLock();
