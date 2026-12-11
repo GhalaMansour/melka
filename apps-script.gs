@@ -48,6 +48,12 @@ function doGet(e) {
     if (!who) return json_(keyMsg_());
     return json_(invite_(p.name, p.allow === '1', who));
   }
+  /* تسجيل أن الدعوة أُرسلت — نفس بوابة التجهيز */
+  if (p.sent) {
+    var sw = (p.side === 'g') ? GROOM : side_(p.key);
+    if (!sw) return json_(keyMsg_());
+    return json_(stamp_(p.sent));
+  }
   /* قائمة أم العريس: معازيمها وحدها، بلا مفتاح */
   if (p.glist) {
     var g = readAll_(GROOM);
@@ -129,7 +135,7 @@ function invite_(rawName, allow, who) {
   var lock = LockService.getScriptLock();
   try { lock.waitLock(20000); } catch (err) { return { ok: false, msg: 'ازدحام، جرّب بعد ثانية' }; }
   try {
-    invSheet_().appendRow([new Date(), safe_(name), PENDING, '', '', '', '', inv, who]);
+    invSheet_().appendRow([new Date(), safe_(name), PENDING, '', '', '', '', inv, who, '']);
     SpreadsheetApp.flush();
   } catch (err) {
     return { ok: false, msg: 'ما انحفظ، جرّب مرة ثانية' };
@@ -137,6 +143,31 @@ function invite_(rawName, allow, who) {
     lock.releaseLock();
   }
   return { ok: true, inv: inv, name: name };
+}
+
+/* علامة الإرسال في الجدول لا في الجهاز: «تذكير» تبقى «تذكير»
+   ولو فُتحت الصفحة من جوال آخر. تُكتب كل مرة، فتحمل آخر إرسال. */
+function stamp_(code) {
+  code = String(code || '').trim().slice(0, 48);
+  if (!/^[A-Za-z0-9_-]{6,48}$/.test(code)) return { ok: false, msg: 'رمز غير صالح' };
+
+  var lock = LockService.getScriptLock();
+  try { lock.waitLock(20000); } catch (err) { return { ok: false, msg: 'ازدحام، جرّب بعد ثانية' }; }
+  try {
+    var sh = invSheet_(), v = sh.getDataRange().getValues();
+    for (var i = 1; i < v.length; i++) {
+      if (String(v[i][7] || '').trim() === code) {
+        sh.getRange(i + 1, 10).setValue(new Date()).setNumberFormat(TIME_FMT);
+        SpreadsheetApp.flush();
+        return { ok: true };
+      }
+    }
+    return { ok: false, msg: 'ما لقينا الدعوة' };
+  } catch (err) {
+    return { ok: false, msg: 'ما انحفظ' };
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 /* ───── الحفظ ───── */
@@ -276,16 +307,22 @@ function invSheet_() {
   var ss = book_();
   var sh = ss.getSheetByName(INVITE_NAME) || ss.insertSheet(INVITE_NAME);
   sh = head_(sh, ['وقت الدعوة', 'الاسم', 'الحالة', 'المرافقون', 'العدد',
-                  'وقت الرد', 'رمز الإرسال', 'رمز الدعوة', 'الجهة'], [7, 2]);
-  /* ورقة أُنشئت قبل الفصل بين الجهتين */
-  if (!String(sh.getRange('I1').getValue() || '').trim()) {
-    sh.getRange('I1').setValue('الجهة')
-      .setFontWeight('bold').setBackground('#F6E7D0').setFontColor('#655723');
-  }
-  /* «وقت الرد» يُكتب في خانة فارغة، فنثبّت تنسيق العمود مرة واحدة. */
+                  'وقت الرد', 'رمز الإرسال', 'رمز الدعوة', 'الجهة',
+                  'وقت الإرسال'], [7, 2]);
+  /* أوراق أُنشئت قبل عمود الجهة أو قبل عمود وقت الإرسال */
+  [['I1', 'الجهة'], ['J1', 'وقت الإرسال']].forEach(function (c) {
+    if (!String(sh.getRange(c[0]).getValue() || '').trim()) {
+      sh.getRange(c[0]).setValue(c[1])
+        .setFontWeight('bold').setBackground('#F6E7D0').setFontColor('#655723');
+    }
+  });
+  /* «وقت الرد» و«وقت الإرسال» يُكتبان في خانات فارغة،
+     فنثبّت تنسيق العمودين مرة واحدة. */
   try {
-    var f = sh.getRange('F2:F');
-    if (f.getNumberFormat() !== TIME_FMT) f.setNumberFormat(TIME_FMT);
+    ['F2:F', 'J2:J'].forEach(function (a) {
+      var r = sh.getRange(a);
+      if (r.getNumberFormat() !== TIME_FMT) r.setNumberFormat(TIME_FMT);
+    });
   } catch (err) {}
   return sh;
 }
@@ -312,6 +349,7 @@ function rows_(sh, timeCol, only) {
       w: String(v[i][3] || ''),
       c: Number(v[i][4]) || 0,
       k: timeCol ? String(v[i][7] || '') : '',
+      x: timeCol ? fmt(v[i][9]) : '',
       g: g
     });
   }

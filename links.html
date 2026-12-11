@@ -212,6 +212,19 @@ input::placeholder,textarea::placeholder{color:#BCB08E;font-weight:300}
 
   /* الخادم أولاً، والجهاز احتياطاً */
   function codeOf(r){ return (r && r.k) || CODES[r && r.n] || ''; }
+  function wasSent(r, code){ return !!((r && r.x) || (code && SENT[code])); }
+
+  /* يُسجَّل في الجدول كي لا تضيع العلامة على جهاز آخر.
+     ولا ننتظر ردّه: فتح واتساب لا يتأخر بسببه. */
+  function stampSent(code){
+    if(!code) return;
+    try{
+      fetch(API_URL + '?sent=' + encodeURIComponent(code)
+                    + (GROOM ? '&side=g' : '&key=' + encodeURIComponent(KEY)),
+            { redirect:'follow' })
+        .then(function(){ load(true); }, function(){});
+    }catch(e){}
+  }
 
   function linkOf(code){ return BASE + '?i=' + encodeURIComponent(code); }
   function textOf(name, code, remind){
@@ -339,7 +352,7 @@ input::placeholder,textarea::placeholder{color:#BCB08E;font-weight:300}
   function card(r, i){
     var wait = r.s === 'بانتظار الرد', yes = r.s === 'حاضر';
     var code = codeOf(r);
-    var was  = code && SENT[code];
+    var was  = wasSent(r, code);
     var line = wait
       ? (r.it ? 'جُهّزت ' + esc(r.it) : 'جاهزة')
       : (yes ? (r.w ? 'ومعها: ' + esc(r.w) : 'حاضرة') + ' · ' + esc(r.t || '')
@@ -396,7 +409,9 @@ input::placeholder,textarea::placeholder{color:#BCB08E;font-weight:300}
       b2.onclick = function(){ var i = b2.dataset.m; shown[i] = !shown[i]; draw(); };
     });
     Array.prototype.forEach.call($('rows').querySelectorAll('.send'), function(s){
-      s.addEventListener('click', function(){ markSent(s.dataset.s); setTimeout(draw, 400); });
+      s.addEventListener('click', function(){
+        markSent(s.dataset.s); stampSent(s.dataset.s); setTimeout(draw, 400);
+      });
     });
     Array.prototype.forEach.call($('rows').querySelectorAll('[data-cm]'), function(b3){
       /* النسخ يعطي الدعوة الكاملة دائماً، ولو كان الزر «تذكير» */
