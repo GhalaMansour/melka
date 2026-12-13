@@ -238,31 +238,25 @@ input::placeholder,textarea::placeholder{color:#BCB08E;font-weight:300}
   /* يُسجَّل في الجدول كي لا تضيع العلامة على جهاز آخر.
      ولا ننتظر ردّه: فتح واتساب لا يتأخر بسببه. */
   /* ── الحذف، والتراجع دقيقة كاملة ── */
-  var UNDO_MS = 60000, undoT = null, tickT = null;
+  var UNDO_MS = 60000, undoT = null;
 
   function gate(){
     return GROOM ? '&side=g' : '&key=' + encodeURIComponent(KEY);
   }
   function hideUndo(){
-    clearTimeout(undoT); clearInterval(tickT);
+    clearTimeout(undoT);
     $('undo').classList.add('hide');
   }
+  /* الدقيقة تمضي بصمت: لا عدّ أمام غلا، والشريط يختفي وحده */
   function showUndo(name, code){
-    var end = Date.now() + UNDO_MS;
-    var tick = function(){
-      var left = Math.ceil((end - Date.now()) / 1000);
-      if(left <= 0){ hideUndo(); return; }
-      $('undotxt').textContent = 'حُذفت دعوة «' + name + '» · ' + left + ' ثانية';
-    };
+    $('undotxt').textContent = 'حُذفت دعوة «' + name + '»';
     $('undobtn').onclick = function(){
       $('undobtn').disabled = true; $('undobtn').textContent = 'لحظة…';
       undrop(code);
     };
     $('undobtn').disabled = false; $('undobtn').textContent = 'تراجع';
     $('undo').classList.remove('hide');
-    tick();
-    clearInterval(tickT); tickT = setInterval(tick, 1000);
-    clearTimeout(undoT);  undoT  = setTimeout(hideUndo, UNDO_MS);
+    clearTimeout(undoT); undoT = setTimeout(hideUndo, UNDO_MS);
   }
 
   function drop(r){
