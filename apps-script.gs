@@ -225,8 +225,10 @@ function drop_(code, who) {
     for (var i = 1; i < v.length; i++) {
       if (String(v[i][7] || '').trim() === code) {
         var g = String(v[i][8] || '').trim() || BRIDE;
-        /* أم العريس تحذف من قائمتها وحدها، فلا تمسّ صفوف غلا */
-        if (who === GROOM && g !== GROOM) return { ok: false, msg: 'ما لقينا الدعوة' };
+        /* كلٌّ يحذف من قائمته: غلا لا تمسّ صفوف أم العريس من
+           الصفحة، وأم العريس لا تمسّ صفوف غلا. والشيت يبقى
+           ملك غلا تحذف منه ما شاءت بيدها. */
+        if (g !== who) return { ok: false, msg: 'ما لقينا الدعوة' };
         var nm = String(v[i][1] || '');
         try {
           stash_().setProperty('del_' + code, JSON.stringify(
@@ -257,7 +259,7 @@ function undrop_(code, who) {
     try { stash_().deleteProperty(key); } catch (e3) {}
     return { ok: false, msg: 'فات وقت التراجع' };
   }
-  if (who === GROOM && box.g !== GROOM) return { ok: false, msg: 'ما لقينا الدعوة' };
+  if (box.g !== who) return { ok: false, msg: 'ما لقينا الدعوة' };
 
   var lock = LockService.getScriptLock();
   try { lock.waitLock(20000); } catch (err) { return { ok: false, msg: 'ازدحام، جرّب بعد ثانية' }; }

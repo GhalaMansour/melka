@@ -482,8 +482,12 @@ input::placeholder,textarea::placeholder{color:#BCB08E;font-weight:300}
       : (yes ? (r.w ? 'ومعها: ' + esc(r.w) : 'حاضرة') + ' · ' + esc(r.t || '')
              : 'اعتذرت · ' + esc(r.t || ''));
 
+    /* الحذف لصفوف جهتك وحدها؛ صفوف الجهة الأخرى من الشيت */
+    var mine = GROOM ? ((r.g || 'أهل العريس') === 'أهل العريس')
+                     : (r.g !== 'أهل العريس');
+
     var act = '';
-    if(code && i >= 0){
+    if(code && i >= 0 && (wait || mine)){
       act = '<div class="act">' +
         (wait
           ? '<a class="send' + (was ? ' again' : '') + '" target="_blank" rel="noopener" href="' +
@@ -493,7 +497,7 @@ input::placeholder,textarea::placeholder{color:#BCB08E;font-weight:300}
         '<button class="more" data-m="' + i + '" aria-label="خيارات">⋯</button></div>';
     }
 
-    var op = !!(code && i >= 0 && shown[i]);
+    var op = !!(code && i >= 0 && (wait || mine) && shown[i]);
     var html = '<div class="row' + (yes ? '' : (wait ? ' wait' : ' no')) +
         (r.n === fresh ? ' fresh' : '') + (op ? ' open' : '') + '">' +
       '<i class="dot ' + (yes ? 'y' : (wait ? 'w' : 'n')) + '"></i>' +
@@ -519,7 +523,8 @@ input::placeholder,textarea::placeholder{color:#BCB08E;font-weight:300}
       html += '<div class="copies">' +
         (wait ? '<button class="mini" data-cm="' + i + '">نسخ الرسالة</button>' +
                 '<button class="mini" data-cl="' + i + '">نسخ الرابط</button>' : '') +
-        '<button class="mini dng" data-dl="' + i + '">حذف</button></div>';
+        (mine ? '<button class="mini dng" data-dl="' + i + '">حذف</button>' : '') +
+        '</div>';
     }
     return html;
   }
