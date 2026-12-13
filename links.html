@@ -449,7 +449,12 @@ input::placeholder,textarea::placeholder{color:#BCB08E;font-weight:300}
 
   /* نحسبها هنا لا من الخادم، كي يتحرّك العدّاد فور التجهيز */
   function stats(){
-    var all = invites.concat(open_), y = 0, n = 0, w = 0;
+    /* الأرقام تتبع زرّ الجهة وحده. ولو تبعت زرّ الحالة أيضاً
+       لصفّر اختيارُ «حاضرون» بقيةَ الأرقام، وذاك عبث.
+       وردود الرابط العام بلا جهة، فهي من دعوات غلا. */
+    var all = (gfilt === 'أهل العريس' ? [] : open_).concat(
+      invites.filter(function(r){ return !gfilt || r.g === gfilt; }));
+    var y = 0, n = 0, w = 0;
     all.forEach(function(r){
       if(r.s === 'حاضر') y += (r.c || 1);
       else if(r.s === 'معتذر') n++;
@@ -575,7 +580,7 @@ input::placeholder,textarea::placeholder{color:#BCB08E;font-weight:300}
       c.onclick = function(){
         set(c);
         Array.prototype.forEach.call(list, function(x){ x.classList.toggle('on', x === c); });
-        shown = {}; draw();
+        shown = {}; stats(); draw();
       };
     });
   }
