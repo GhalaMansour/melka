@@ -96,6 +96,21 @@ input::placeholder,textarea::placeholder{color:#BCB08E;font-weight:300}
 .mini{flex:1;padding:9px;border:1px solid rgba(148,125,78,.3);border-radius:10px;background:#fff;cursor:pointer;font:500 12px 'IBM Plex Sans Arabic',sans-serif;color:var(--olive-d)}
 .mini:hover{background:#FBF4E9}
 .mini.ok{background:var(--olive);border-color:var(--olive);color:#fff}
+.mini.dng{border-color:rgba(168,72,47,.38);color:#A8482F;background:#FDF4F1}
+.mini.dng:hover{background:#FAE9E3}
+.copies.col{display:block}
+.qq{font-size:12.5px;color:var(--olive-d);text-align:center;padding:7px 0 9px;line-height:1.6}
+.qq b{font-weight:600}
+.qq span{display:block;font-size:11.5px;color:#A8482F;margin-top:3px}
+.qrow{display:flex;gap:7px}
+.undo{
+  position:fixed;inset:auto 14px 14px;z-index:40;display:flex;align-items:center;gap:10px;
+  background:#fff;border:1px solid rgba(148,125,78,.3);border-radius:13px;
+  padding:11px 14px;box-shadow:0 12px 30px -14px rgba(101,87,35,.6);
+  animation:soft .3s var(--ease);
+}
+.undo span{flex:1;font-size:13px;color:var(--olive-d);min-width:0}
+.undo button{flex:none;width:auto;padding:8px 16px}
 
 .msg{text-align:center;font-size:13.5px;font-weight:300;color:var(--gold);padding:24px 0;line-height:1.9}
 .shlink{display:block;text-align:center;margin-top:18px;font-size:12.5px;color:var(--gold);text-decoration:underline;text-underline-offset:4px}
@@ -179,13 +194,18 @@ input::placeholder,textarea::placeholder{color:#BCB08E;font-weight:300}
   </div>
 </div>
 
+<div class="undo hide" id="undo">
+  <span id="undotxt"></span>
+  <button class="mini" id="undobtn">تراجع</button>
+</div>
+
 <script src="config.js"></script>
 <script>
 (function(){
   var $ = function(id){ return document.getElementById(id); };
   var BASE = location.href.replace(/links\.html.*$/, '');
   var KEY = '', invites = [], open_ = [], filt = 'all', gfilt = '', isAll = true;
-  var fresh = '', shown = {}, CODES = {}, SENT = {}, SHEET = '';
+  var fresh = '', shown = {}, askDel = {}, CODES = {}, SENT = {}, SHEET = '';
 
   function esc(s){ var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
 
@@ -217,6 +237,71 @@ input::placeholder,textarea::placeholder{color:#BCB08E;font-weight:300}
 
   /* يُسجَّل في الجدول كي لا تضيع العلامة على جهاز آخر.
      ولا ننتظر ردّه: فتح واتساب لا يتأخر بسببه. */
+  /* ── الحذف، والتراجع دقيقة كاملة ── */
+  var UNDO_MS = 60000, undoT = null, tickT = null;
+
+  function gate(){
+    return GROOM ? '&side=g' : '&key=' + encodeURIComponent(KEY);
+  }
+  function hideUndo(){
+    clearTimeout(undoT); clearInterval(tickT);
+    $('undo').classList.add('hide');
+  }
+  function showUndo(name, code){
+    var end = Date.now() + UNDO_MS;
+    var tick = function(){
+      var left = Math.ceil((end - Date.now()) / 1000);
+      if(left <= 0){ hideUndo(); return; }
+      $('undotxt').textContent = 'حُذفت دعوة «' + name + '» · ' + left + ' ثانية';
+    };
+    $('undobtn').onclick = function(){
+      $('undobtn').disabled = true; $('undobtn').textContent = 'لحظة…';
+      undrop(code);
+    };
+    $('undobtn').disabled = false; $('undobtn').textContent = 'تراجع';
+    $('undo').classList.remove('hide');
+    tick();
+    clearInterval(tickT); tickT = setInterval(tick, 1000);
+    clearTimeout(undoT);  undoT  = setTimeout(hideUndo, UNDO_MS);
+  }
+
+  function drop(r){
+    var code = codeOf(r), name = r.n;
+    if(!code) return;
+    fetch(API_URL + '?drop=' + encodeURIComponent(code) + gate(), { redirect:'follow' })
+      .then(function(x){ return x.json(); })
+      .then(function(res){
+        /* علامة صريحة: سكربت قديم لا يعرف الحذف يردّ ok بلا gone،
+           ورسالته «يعمل» لا تصلح تفسيراً، فنقولها صراحة */
+        if(!res || !res.gone){
+          throw new Error((res && res.ok === false && res.msg) || 'حدّثي السكربت أولاً');
+        }
+        invites = invites.filter(function(q){ return codeOf(q) !== code; });
+        askDel = {}; shown = {};
+        stats(); draw(); saveCache();
+        showUndo(name, code);
+      })
+      .catch(function(err){
+        askDel = {}; draw();
+        $('err').textContent = err.message || 'ما انحذف';
+        setTimeout(function(){ $('err').textContent = ''; }, 4000);
+      });
+  }
+
+  function undrop(code){
+    fetch(API_URL + '?undrop=' + encodeURIComponent(code) + gate(), { redirect:'follow' })
+      .then(function(x){ return x.json(); })
+      .then(function(res){
+        hideUndo();
+        if(!res || !res.done) throw new Error((res && res.msg) || 'ما رجع');
+        load();
+      })
+      .catch(function(err){
+        $('err').textContent = err.message || 'ما رجع';
+        setTimeout(function(){ $('err').textContent = ''; }, 4000);
+      });
+  }
+
   function stampSent(code){
     if(!code) return;
     try{
@@ -398,15 +483,17 @@ input::placeholder,textarea::placeholder{color:#BCB08E;font-weight:300}
              : 'اعتذرت · ' + esc(r.t || ''));
 
     var act = '';
-    if(wait && code){
+    if(code && i >= 0){
       act = '<div class="act">' +
-        '<a class="send' + (was ? ' again' : '') + '" target="_blank" rel="noopener" href="' +
-          esc('https://wa.me/?text=' + encodeURIComponent(textOf(r.n, code, was))) +
-          '" data-s="' + esc(code) + '">' + (was ? 'تذكير' : 'إرسال') + '</a>' +
+        (wait
+          ? '<a class="send' + (was ? ' again' : '') + '" target="_blank" rel="noopener" href="' +
+            esc('https://wa.me/?text=' + encodeURIComponent(textOf(r.n, code, was))) +
+            '" data-s="' + esc(code) + '">' + (was ? 'تذكير' : 'إرسال') + '</a>'
+          : '') +
         '<button class="more" data-m="' + i + '" aria-label="خيارات">⋯</button></div>';
     }
 
-    var op = !!(wait && code && shown[i]);
+    var op = !!(code && i >= 0 && shown[i]);
     var html = '<div class="row' + (yes ? '' : (wait ? ' wait' : ' no')) +
         (r.n === fresh ? ' fresh' : '') + (op ? ' open' : '') + '">' +
       '<i class="dot ' + (yes ? 'y' : (wait ? 'w' : 'n')) + '"></i>' +
@@ -416,10 +503,23 @@ input::placeholder,textarea::placeholder{color:#BCB08E;font-weight:300}
       (isAll && r.g === 'أهل العريس' ? '<span class="side">عريس</span>' : '') +
       act + '</div>';
 
-    if(op){
+    if(op && askDel[i]){
+      /* سطر التنبيه يقال مرة واحدة، بحسب حال الصفّ */
+      var note = wait
+        ? (was ? 'أُرسلت لها — رابطها يتوقّف' : '')
+        : 'ردّها محفوظ في الصفّ، ويُحذف معه';
+      html += '<div class="copies col">' +
+        '<div class="qq">حذف دعوة <b>' + esc(r.n) + '</b>؟' +
+          (note ? '<span>' + note + '</span>' : '') + '</div>' +
+        '<div class="qrow">' +
+          '<button class="mini" data-dn="' + i + '">لا</button>' +
+          '<button class="mini dng" data-dy="' + i + '">احذفيها</button>' +
+        '</div></div>';
+    } else if(op){
       html += '<div class="copies">' +
-        '<button class="mini" data-cm="' + i + '">نسخ الرسالة</button>' +
-        '<button class="mini" data-cl="' + i + '">نسخ الرابط</button></div>';
+        (wait ? '<button class="mini" data-cm="' + i + '">نسخ الرسالة</button>' +
+                '<button class="mini" data-cl="' + i + '">نسخ الرابط</button>' : '') +
+        '<button class="mini dng" data-dl="' + i + '">حذف</button></div>';
     }
     return html;
   }
@@ -455,6 +555,15 @@ input::placeholder,textarea::placeholder{color:#BCB08E;font-weight:300}
     Array.prototype.forEach.call($('rows').querySelectorAll('[data-cm]'), function(b3){
       /* النسخ يعطي الدعوة الكاملة دائماً، ولو كان الزر «تذكير» */
       b3.onclick = function(){ var r = a[b3.dataset.cm]; copy(b3, textOf(r.n, codeOf(r), false)); };
+    });
+    Array.prototype.forEach.call($('rows').querySelectorAll('[data-dl]'), function(b5){
+      b5.onclick = function(){ askDel = {}; askDel[b5.dataset.dl] = 1; draw(); };
+    });
+    Array.prototype.forEach.call($('rows').querySelectorAll('[data-dn]'), function(b6){
+      b6.onclick = function(){ askDel = {}; draw(); };
+    });
+    Array.prototype.forEach.call($('rows').querySelectorAll('[data-dy]'), function(b7){
+      b7.onclick = function(){ b7.disabled = true; b7.textContent = 'لحظة…'; drop(a[b7.dataset.dy]); };
     });
     Array.prototype.forEach.call($('rows').querySelectorAll('[data-cl]'), function(b4){
       b4.onclick = function(){ var r = a[b4.dataset.cl]; copy(b4, linkOf(codeOf(r))); };

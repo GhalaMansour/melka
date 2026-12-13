@@ -58,6 +58,17 @@ function doGet(e) {
     if (!sw) return json_(keyMsg_());
     return json_(stamp_(p.sent, sw));
   }
+  /* حذف صفّ الدعوة، والتراجع عنه — نفس بوابة التجهيز */
+  if (p.drop) {
+    var dw = (p.side === 'g') ? GROOM : side_(p.key);
+    if (!dw) return json_(keyMsg_());
+    return json_(drop_(p.drop, dw));
+  }
+  if (p.undrop) {
+    var uw = (p.side === 'g') ? GROOM : side_(p.key);
+    if (!uw) return json_(keyMsg_());
+    return json_(undrop_(p.undrop, uw));
+  }
   /* قائمة أم العريس: معازيمها وحدها، بلا مفتاح */
   if (p.glist) {
     var g = readAll_(GROOM);
@@ -191,6 +202,89 @@ function stamp_(code, who) {
   }
 }
 
+/* ───── الحذف والتراجع ───── */
+
+/* الصفّ المحذوف يُحفظ عند الخادم عشر دقائق، فالتراجع يُعيده
+   كما كان: نفس الرمز ونفس الردّ، فيعود رابط الضيفة للعمل. */
+var KEEP_MS = 600000;
+
+function stash_() { return PropertiesService.getScriptProperties(); }
+
+/* التاريخ لا ينجو من JSON، فنحفظه رقماً ونعيده تاريخاً */
+function cell_(x)   { return (x instanceof Date) ? { d: x.getTime() } : x; }
+function uncell_(x) { return (x && typeof x === 'object' && x.d) ? new Date(x.d) : x; }
+
+function drop_(code, who) {
+  code = String(code || '').trim().slice(0, 48);
+  if (!/^[A-Za-z0-9_-]{6,48}$/.test(code)) return { ok: false, msg: 'رمز غير صالح' };
+
+  var lock = LockService.getScriptLock();
+  try { lock.waitLock(20000); } catch (err) { return { ok: false, msg: 'ازدحام، جرّب بعد ثانية' }; }
+  try {
+    var sh = invSheet_(), v = sh.getDataRange().getValues();
+    for (var i = 1; i < v.length; i++) {
+      if (String(v[i][7] || '').trim() === code) {
+        var g = String(v[i][8] || '').trim() || BRIDE;
+        /* أم العريس تحذف من قائمتها وحدها، فلا تمسّ صفوف غلا */
+        if (who === GROOM && g !== GROOM) return { ok: false, msg: 'ما لقينا الدعوة' };
+        var nm = String(v[i][1] || '');
+        try {
+          stash_().setProperty('del_' + code, JSON.stringify(
+            { t: Date.now(), g: g, r: v[i].map(cell_) }));
+        } catch (e1) {}
+        sh.deleteRow(i + 1);
+        SpreadsheetApp.flush();
+        return { ok: true, gone: true, name: nm };
+      }
+    }
+    return { ok: false, msg: 'ما لقينا الدعوة' };
+  } catch (err) {
+    return { ok: false, msg: 'ما انحذف، جرّب مرة ثانية' };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function undrop_(code, who) {
+  code = String(code || '').trim().slice(0, 48);
+  if (!/^[A-Za-z0-9_-]{6,48}$/.test(code)) return { ok: false, msg: 'رمز غير صالح' };
+
+  var key = 'del_' + code, raw = null;
+  try { raw = stash_().getProperty(key); } catch (e1) {}
+  var box = null;
+  if (raw) { try { box = JSON.parse(raw); } catch (e2) {} }
+  if (!box || !box.r || (Date.now() - box.t) > KEEP_MS) {
+    try { stash_().deleteProperty(key); } catch (e3) {}
+    return { ok: false, msg: 'فات وقت التراجع' };
+  }
+  if (who === GROOM && box.g !== GROOM) return { ok: false, msg: 'ما لقينا الدعوة' };
+
+  var lock = LockService.getScriptLock();
+  try { lock.waitLock(20000); } catch (err) { return { ok: false, msg: 'ازدحام، جرّب بعد ثانية' }; }
+  try {
+    var sh = invSheet_(), v = sh.getDataRange().getValues();
+    for (var i = 1; i < v.length; i++) {
+      /* رجع بطريق آخر: لا نُضاعفه */
+      if (String(v[i][7] || '').trim() === code) {
+        try { stash_().deleteProperty(key); } catch (e4) {}
+        return { ok: true, done: true, back: true };
+      }
+    }
+    sh.appendRow(box.r.map(uncell_));
+    var n = sh.getLastRow();
+    [6, 10].forEach(function (c) {
+      try { sh.getRange(n, c).setNumberFormat(TIME_FMT); } catch (e5) {}
+    });
+    SpreadsheetApp.flush();
+    try { stash_().deleteProperty(key); } catch (e6) {}
+    return { ok: true, done: true };
+  } catch (err) {
+    return { ok: false, msg: 'ما رجع، جرّب مرة ثانية' };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
 /* ───── الحفظ ───── */
 
 function save_(d) {
@@ -258,11 +352,14 @@ function save_(d) {
           break;   /* ردّت على هذه الدعوة من قبل: رأي جديد = صفّ جديد */
         }
       }
+      /* رمز بلا صفّ: دعوة حُذفت، أو رمز مختلق. لا يُسجَّل شيء —
+         وإلا عاد الرابط المحذوف يعمل تحت اسم يكتبه صاحبه. */
+      if (!hasRow) return { ok: false, msg: 'هذه الدعوة لم تعد موجودة' };
+
       if (!filled) {
         /* رأي ثانٍ = صفّ جديد بطلب غلا، لكن باسم الضيفة وجهتها
-           كما كتبتهما غلا في دعوتها، لا كما جاءا في الطلب.
-           وصفّ الدعوة إن كان محذوفاً فلا جهة تُعرف: أهل العروس. */
-        if (hasRow && keepName) name = keepName;
+           كما كتبتهما غلا في دعوتها، لا كما جاءا في الطلب. */
+        if (keepName) name = keepName;
         sh.appendRow([new Date(), safe_(name), going ? 'حاضر' : 'معتذر',
                       safe_(wth), count, new Date(), sub, inv,
                       (hasRow && keepSide) || BRIDE, '']);
