@@ -277,6 +277,7 @@ input::placeholder{color:#BCB08E;font-weight:300;font-size:14.5px}
 </div>
 
 <script src="config.js"></script>
+<script src="أسماء.js"></script>
 <script>
 (function(){
   var $ = function(id){ return document.getElementById(id); };
@@ -410,18 +411,85 @@ input::placeholder{color:#BCB08E;font-weight:300;font-size:14.5px}
     $('go').disabled = false; $('go').textContent = 'تأكيد';
   }
 
-  /* الرابط القصير يحمل الرمز وحده؛ الاسم يأتي من الجدول. */
+  /* الاسم يظهر فوراً: من الرابط إن حمله، وإلا من الجدول
+     المقفول في الصفحة. والخادم يؤكّده بعدها بهدوء. فإن لم
+     يُعرف الاسم سلفاً انتظرناه كما كانت الصفحة تفعل. */
+  var haveName = false;
+
+  function b64u(s){
+    s = String(s || '').replace(/-/g, '+').replace(/_/g, '/');
+    while(s.length % 4) s += '=';
+    var bin = atob(s), a = new Uint8Array(bin.length);
+    for(var i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+    return a;
+  }
+  function sha(txt){
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt))
+      .then(function(b){ return new Uint8Array(b); });
+  }
+  function hex(a){
+    var s = '';
+    for(var i = 0; i < a.length; i++) s += ('0' + a[i].toString(16)).slice(-2);
+    return s;
+  }
+  /* اسم مقفول برمز دعوته وحده: المفتاح بصمة الرمز لا الرمز،
+     والقفل سيلٌ من البصمات يُزاح عن الحروف. من لا يملك الرمز
+     لا يفتح شيئاً، ومن ملكه لم يفتح غير اسمه هو. */
+  function localName(code){
+    try{
+      if(!window.NAMES || !window.crypto || !crypto.subtle) return Promise.resolve('');
+    }catch(e){ return Promise.resolve(''); }
+    return sha('k|' + code).then(function(h){
+      var v = NAMES[hex(h).slice(0, 16)];
+      if(!v) return '';
+      var ct = b64u(v), ks = new Uint8Array(ct.length), jobs = [];
+      for(var i = 0; i * 32 < ct.length; i++){
+        (function(i){
+          jobs.push(sha('v|' + code + '|' + i).then(function(d){
+            ks.set(d.subarray(0, Math.min(32, ct.length - i * 32)), i * 32);
+          }));
+        })(i);
+      }
+      return Promise.all(jobs).then(function(){
+        var out = new Uint8Array(ct.length);
+        for(var j = 0; j < ct.length; j++) out[j] = ct[j] ^ ks[j];
+        var end = out.length;
+        while(end > 0 && out[end - 1] === 0) end--;
+        return new TextDecoder().decode(out.subarray(0, end));
+      });
+    }).catch(function(){ return ''; });
+  }
+  /* اسمٌ جاء في الرابط: للعرض وحده، والخادم يسجّل اسم الشيت دائماً. */
+  function fromLink(raw){
+    if(!raw) return '';
+    try{
+      return new TextDecoder().decode(b64u(raw))
+        .replace(/[\u0000-\u001F\u007F]/g, '').trim().slice(0, 60);
+    }catch(e){ return ''; }
+  }
+  function gotName(txt){
+    if(!txt) return;
+    haveName = true;
+    showNamed(txt, false);
+    $('go').disabled = false; $('go').textContent = 'تأكيد';
+  }
+
+  /* يسأل الخادم ليؤكّد الاسم أو يأتي به إن لم يُعرف. */
   function fetchName(code){
-    if(typeof API_URL !== 'string' || API_URL.indexOf('https://') !== 0){ nameFailed(); return; }
-    $('go').disabled = true; $('go').textContent = 'لحظة…';
+    if(typeof API_URL !== 'string' || API_URL.indexOf('https://') !== 0){
+      if(!haveName) nameFailed();
+      return;
+    }
+    if(!haveName){ $('go').disabled = true; $('go').textContent = 'لحظة…'; }
     fetch(API_URL + '?who=' + encodeURIComponent(code), { redirect:'follow' })
       .then(function(r){ return r.json(); })
       .then(function(res){
         if(!res || !res.ok || !res.name) throw new Error('x');
-        showNamed(res.name, false);
-        $('go').disabled = false; $('go').textContent = 'تأكيد';
+        gotName(res.name);
       })
-      .catch(nameFailed);
+      /* تعذّر الاتصال أو حُذفت الدعوة: إن كان الاسم بين أيدينا
+         أبقيناه، والخادم يردّ عند الإرسال بما عنده. */
+      .catch(function(){ if(!haveName) nameFailed(); });
   }
 
   try{
@@ -431,7 +499,12 @@ input::placeholder{color:#BCB08E;font-weight:300;font-size:14.5px}
     if(sid){
       invCode = sid;
       solo = sid.charAt(0) !== 'm';   /* m يسمح بالمرافقين */
-      showNamed('⋯', true);
+      var hint = fromLink(q.get('n'));
+      if(hint) gotName(hint);
+      else{
+        showNamed('⋯', true);
+        localName(sid).then(function(nm){ if(!haveName) gotName(nm); });
+      }
       fetchName(sid);
     }else{
       /* الروابط القديمة تحمل الاسم في g */
