@@ -200,6 +200,29 @@ input::placeholder{color:#BCB08E;font-weight:300;font-size:14.5px}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* ════ تنبيه الردّ ════ */
+/* قسم الرد يقع تحت حافة الشاشة، فكثيرات لا ينتبهن له.
+   هذا زرّ يطفو فوق أسفل الصفحة بعد فتح الغلاف، يدلّهنّ عليه،
+   ويختفي فور وصولهنّ إليه ولا يعود بعد الردّ. */
+#cta{
+  position:fixed;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom));z-index:40;
+  display:flex;justify-content:center;pointer-events:none;
+  opacity:0;transition:opacity .6s var(--ease);
+}
+#cta.show{opacity:1}
+#cta button{
+  pointer-events:auto;display:flex;align-items:center;gap:9px;
+  padding:11px 21px;border:1px solid rgba(148,125,78,.3);border-radius:999px;cursor:pointer;
+  background:rgba(253,248,240,.93);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  color:var(--olive-d);font:600 14px 'IBM Plex Sans Arabic',sans-serif;
+  box-shadow:0 12px 28px -16px rgba(101,87,35,.95);
+  animation:nudge 1.9s ease-in-out infinite;
+}
+#cta button:active{animation:none;transform:scale(.97)}
+#cta svg{width:15px;height:15px;flex:none;stroke:var(--apricot);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@keyframes nudge{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+@media (prefers-reduced-motion:reduce){#cta button{animation:none}}
 </style>
 </head>
 <body class="locked">
@@ -276,6 +299,9 @@ input::placeholder{color:#BCB08E;font-weight:300;font-size:14.5px}
 
 </div>
 
+
+<div id="cta"><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>الردّ على الدعوة</button></div>
+
 <script src="config.js"></script>
 <script src="أسماء.js"></script>
 <script>
@@ -333,7 +359,25 @@ input::placeholder{color:#BCB08E;font-weight:300;font-size:14.5px}
     document.body.classList.remove('locked');
     $('main').classList.add('in');
     setTimeout(function(){ $('seal').style.display='none'; }, 900);
+    setTimeout(function(){
+      ctaReady = true;
+      if(document.querySelector('.rsvp').getBoundingClientRect().top > innerHeight * .7) ctaShow();
+    }, 1800);
   }
+
+  /* ── تنبيه الردّ: يدلّ الضيفة على النموذج تحت الدعوة ── */
+  var cta = $('cta'), ctaReady = false;
+  function ctaShow(){ if(ctaReady && !$('done').classList.contains('show')) cta.classList.add('show'); }
+  function ctaHide(){ cta.classList.remove('show'); }
+  cta.firstElementChild.onclick = function(){
+    document.querySelector('.rsvp').scrollIntoView({ block:'start', behavior:'smooth' });
+  };
+  if(window.IntersectionObserver){
+    new IntersectionObserver(function(es){
+      if(es[0].isIntersecting) ctaHide(); else ctaShow();
+    }, { threshold:.3 }).observe(document.querySelector('.rsvp'));
+  }
+
   $('seal').addEventListener('click', open_);
   $('seal').addEventListener('keydown', function(e){ if(e.key===' '||e.key==='Enter'){ e.preventDefault(); open_(); } });
 
