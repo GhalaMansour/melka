@@ -140,13 +140,39 @@ h1{margin:0 0 6px;font-size:26px;font-weight:600;text-align:center;line-height:1
   var $ = function(id){ return document.getElementById(id); };
   var rows = [], filt = 'all';
 
-  /* الرابط يأتي في عنوان الصفحة، لا في الملف: المستودع عام */
+  /* معرّف الورقة مخزّن هنا معمّى بـ AES-GCM، ومفتاحه في عنوان الصفحة
+     (?k=) وحده. المستودع عام، فشرح الطريقة هنا لا يضرّ: الاشتقاق
+     PBKDF2-SHA256 بمئة ألف دورة، فلا تُجرَّب المفاتيح جرداً، ولا يُستخرج
+     المعرّف من هذا الملف بلا المفتاح. وبهذا بقي الرابط قصيراً.
+     البنية: base64( ملح ١٦ بايت | iv ١٢ | المعمّى | بصمة ١٦ ).
+     لتبديل الورقة: أعِد التعمية بالمفتاح نفسه وبدّل BOX. */
+  var BOX = '1M0uuDM+1JG5CPHXnqZHaPRnMUuwzTOs6QlNewn/w5oMwzj7fty2T66xOr3oA5brdMbocifA3MYEBzZUdOCH+5w64Z8/+ZWCF8utrW31TNVQcwgMGel+1rX8N+VP+8ejwkuBEz+RYNCcHHwhCrSbSnM8kE9/E80nPipRY5SSxn8VtM3eGksPXMZCecEn';
   var PUB = '', GID = '';
-  try{
-    var qs = new URLSearchParams(location.search);
-    PUB = (qs.get('s') || '').trim();
-    GID = (qs.get('gid') || '').trim();
-  }catch(e){}
+
+  function bytes(s){
+    var r = atob(s), a = new Uint8Array(r.length);
+    for(var i = 0; i < r.length; i++) a[i] = r.charCodeAt(i);
+    return a;
+  }
+
+  function unlock(k){
+    var C = window.crypto && window.crypto.subtle;
+    if(!C) return Promise.reject(new Error('no-crypto'));
+    var b = bytes(BOX), salt = b.slice(0, 16), iv = b.slice(16, 28), body = b.slice(28);
+    return C.importKey('raw', new TextEncoder().encode(k), 'PBKDF2', false, ['deriveKey'])
+      .then(function(base){
+        return C.deriveKey({ name:'PBKDF2', salt:salt, iterations:100000, hash:'SHA-256' },
+                           base, { name:'AES-GCM', length:256 }, false, ['decrypt']);
+      })
+      .then(function(key){ return C.decrypt({ name:'AES-GCM', iv:iv }, key, body); })
+      .then(function(buf){
+        var p = new TextDecoder().decode(buf).split('|');
+        if(!/^2PACX-[A-Za-z0-9_-]+$/.test(p[0] || '') || !/^[0-9]+$/.test(p[1] || '')){
+          throw new Error('shape');
+        }
+        PUB = p[0]; GID = p[1];
+      });
+  }
 
   function csvUrl(){
     return 'https://docs.google.com/spreadsheets/d/e/' + encodeURIComponent(PUB) +
@@ -358,12 +384,26 @@ h1{margin:0 0 6px;font-size:26px;font-weight:600;text-align:center;line-height:1
   $('q').addEventListener('input', draw);
   $('ref').onclick = load;
 
-  if(!PUB || !GID){
+  var SUB = $('sub').textContent;
+  var kk = '';
+  try{ kk = (new URLSearchParams(location.search).get('k') || '').trim(); }catch(e){}
+
+  function badLink(){
     $('sub').textContent = '';
-    fail('هذا الرابط ناقص. افتحي الرابط الكامل الذي وصلك.');
+    fail('هذا الرابط غير صحيح. افتحيه كما وصلك تماماً.');
+  }
+
+  if(!kk){
+    badLink();
   }else{
-    showCache();
-    load();
+    $('sub').textContent = 'جارٍ الفتح…';
+    unlock(kk).then(function(){
+      $('sub').textContent = SUB;
+      showCache();
+      load();
+    }).catch(function(){
+      badLink();
+    });
   }
 })();
 </script>
